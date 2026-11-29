@@ -200,12 +200,12 @@ function critCard(L){const A=L.filter(x=>Array.isArray(x.kc));const g2=L.filter(
  const rows=[["기준 3개 이상",three],["드러나지 않는 기여 포함",hid],["팀 KPI와의 연결이 모두 맞음",link],["학습 목표 ② 충족 (세 조건 모두)",g2]].map(([n,v])=>`<tr><td class="lbl">${n}</td>${cnt(v,L.length)}</tr>`).join("");
  return card("등급 기여 기준 설계 · 학습 목표 ②",tbl(`<th>조건</th><th class="n">명 / ${L.length}</th>`,rows)+(top?`<p class="note">많이 고른 기준: ${top}</p>`:""),"드러나지 않는 기여(예방, 동료 지원, 보안 준수처럼 숫자로 잘 안 보이는 일)를 기준에 넣었는지가 연말 평가와 이의제기까지 이어집니다.");}
 
-function rubCard(L,R){const W=L.filter(x=>Array.isArray(x.rw));const T=R===1?["1월 핵심 과제 근거"]:R===2?["배분 공지문","세 개의 설명 (직접 쓴 글)"]:["평가 결과 공지"];
- const how=R===1?"① 메모에서 본 숫자나 사실 ② 누가, 무엇이 ③ 어떻게 흔들리는지를 낱말로 점검한 참고 표시입니다.":"① 공개한 기준·원칙의 이름 ② 상대의 궁금증 ③ 다음 행동과 기한을 낱말로 점검한 참고 표시입니다.";
+function rubCard(L,R){const W=L.filter(x=>Array.isArray(x.rw));const T=R===1?["1월 핵심 과제 근거"]:R===2?["배분 공지문","세 개의 설명 (직접 맞춘 글)"]:["평가 결과 공지"];
+ const how=R===1?"고른 근거 문장이 ① 메모에서 본 숫자나 사실 ② 누가, 무엇이 ③ 어떻게 흔들리는지를 담았는지 본 표시입니다.":"조립한 글이 ① 공개한 기준·원칙의 이름 ② 상대의 궁금증 ③ 다음 행동과 기한을 담았는지 본 표시입니다. 2026-11-29부터 학습자는 글을 직접 쓰지 않고 문장을 골라 맞춥니다.";
  if(!W.length){const A=L.filter(x=>Array.isArray(x.rb));if(!A.length)return "";const ns=A.flatMap(x=>x.rb);const c=k=>ns.filter(v=>v===k).length;
-  return card("쓴 글 자동 점검",`<p>글 ${ns.length}편 · 3/3 ${c(3)} · 2/3 ${c(2)} · 1/3 이하 ${c(1)+c(0)}</p>`,how+" 최종 채점은 응답 묶음으로 강사가 합니다.");}
+  return card("글 점검",`<p>글 ${ns.length}편 · 3/3 ${c(3)} · 2/3 ${c(2)} · 1/3 이하 ${c(1)+c(0)}</p>`,how);}
  const rows=T.map((t,i)=>{const v=W.map(x=>x.rw[i]);const c=k=>v.filter(y=>y===k).length;const no=v.filter(y=>y==null).length;return `<tr><td class="lbl">${t}</td><td class="n">${c(3)}</td><td class="n">${c(2)}</td><td class="n">${c(1)+c(0)}</td><td class="n">${no}</td></tr>`;}).join("");
- return card("쓴 글 자동 점검 (3요소)",tbl(`<th>글</th><th class="n">3/3</th><th class="n">2/3</th><th class="n">1/3 이하</th><th class="n">쓰지 않음</th>`,rows),how+" 최종 채점은 응답 묶음으로 강사가 합니다.");}
+ return card("글 점검 (3요소)",tbl(`<th>글</th><th class="n">3/3</th><th class="n">2/3</th><th class="n">1/3 이하</th><th class="n">보내지 않음</th>`,rows),how);}
 
 function axCard(L){const rows=[1,2,3,4].map(a=>{const s=avg(L.map(x=>x.ax&&x.ax.self?x.ax.self[a]:null)),v=avg(L.map(x=>x.ax&&x.ax.act?x.ax.act[a]:null));const d=s!=null&&v!=null?v-s:null;return `<tr><td class="lbl">${AX[a-1]}</td><td class="n">${num(s)}</td><td class="n">${num(v)}</td><td class="n ${d!=null&&d<-15?"hi":""}">${d==null?"—":(d>0?"+":"")+d}</td></tr>`;}).join("");
  return card("네 축 · 스스로 본 나 대 실제 행동",tbl(`<th>축</th><th class="n">자가진단</th><th class="n">실제 행동</th><th class="n">차이</th>`,rows),"실제 행동이 자가진단보다 15 넘게 낮은 축(붉은 숫자)이 반 전체의 맹점 후보입니다. 실제 행동은 리더 행동 쪽으로 기록된 비율(%)이며, 아직 해당 장면이 없는 축은 —로 둡니다.");}
@@ -251,7 +251,7 @@ const LO=["① 분석 · 핵심 과제 정의","② 정렬 · 기여 기준 공�
 function loCard(L){const A=L.filter(x=>Array.isArray(x.lo));if(!A.length)return "";
  const rows=LO.map((n,i)=>{const v=A.map(x=>x.lo[i]);const y=v.filter(z=>z===1).length,no=v.filter(z=>z===0).length,na=v.filter(z=>z==null).length;return `<tr><td class="lbl">${n}</td>${cnt(y,A.length)}<td class="n">${no}</td><td class="n">${na}</td></tr>`;}).join("");
  const five=A.filter(x=>x.lo.filter(z=>z===1).length>=5).length;
- return card("학습 목표 · 자동 참고 판정",tbl(`<th>학습 목표</th><th class="n">충족</th><th class="n">미충족</th><th class="n">아직 없음</th>`,rows)+`<p>6개 중 5개 이상 충족: <b>${five}/${A.length}명</b></p>`,"결산 상세 '학습 목표'와 같은 근거로 자동 판정한 참고값입니다. 서술형이 걸린 ①③⑤는 응답 묶음을 강사가 채점해 확정합니다.");}
+ return card("학습 목표 · 자동 참고 판정",tbl(`<th>학습 목표</th><th class="n">충족</th><th class="n">미충족</th><th class="n">아직 없음</th>`,rows)+`<p>6개 중 5개 이상 충족: <b>${five}/${A.length}명</b></p>`,"결산 상세 '학습 목표'와 같은 근거로 판정한 값입니다. ①③⑤는 학습자가 고른 문장의 세 요소로 판정합니다.");}
 
 /* ---------- 그리기 ---------- */
 function roundPanel(R){const L=DATA.D.filter(x=>x.r===R);if(!L.length)return `<div class="card empty">Round ${R} 코드가 아직 없습니다.</div>`;

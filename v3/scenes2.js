@@ -44,7 +44,16 @@ function SC_ALLOC(s){
     {k:"C",t:"다섯 모듈에 똑같이 나누고, 남은 분은 분기 말에 모아서 다시 나눈다.",done:"똑같이 나눴습니다.",fx:"src+2 mfg+1 rd-4 mkt-2",tw:[{p:30,t:"조달이 남은 몫으로 작은 자동화를 시작했습니다.",fx:"성과+2 이야기:yoon+ `small_auto`"}]},
    ]},{done:d3});},"다음","main")}</div></div>`);
  };
- let nwarn="";const crit=[];let txt="";const CR=["효과","비용","장애·보안 위험","작년 실적","리더 요청량","팀장 재량"];
+ let nwarn="";const crit=[];let txt="";
+ /* 2026-11-29 병준님 요청: 공지문을 직접 쓰지 않는다. 배분 숫자·고른 기준·토큰은 자동으로 문장이 되고, 인용할 팀 원칙과 '하지 않을 일과 다시 볼 때'만 고른다 */
+ let np=null,nd=null;const NLN={RUN:"기존 운영",AI:"AI 전환",GROW:"추가 제안",SEC:"예방·보안"};
+ const nTM=()=>G.f["c_4-2b_A"]?(((G.roundTok||{})[1]||0)>0?"1분기에 쓴 양대로":"리더들이 요청한 양대로"):G.f["c_4-2b_B"]?"토큰당 기대 효과가 큰 모듈부터":G.f["c_4-2b_C"]?"다섯 모듈에 똑같이":"";
+ const nMin=()=>Object.keys(NLN).sort((a,b)=>c[a]-c[b])[0];
+ const nP=()=>(typeof principleList==="function"?principleList():[]).map(p=>`팀 원칙인 「${p}」에 맞춰 나눴습니다.`).concat(["팀 원칙은 따로 밝히지 않는다"]);
+ const nD=()=>[`그래서 이번 분기에는 ${NLN[nMin()]} 쪽 새 요청은 받지 않고, 6월 첫 주까지 배분을 다시 점검하겠습니다.`,`그래서 이번 분기에는 ${NLN[nMin()]} 쪽 새 요청은 받지 않겠습니다.`,"모두의 협조를 부탁드립니다."];
+ const noticeText=()=>{const P=nP(),D=nD();return [`여력 10칸을 ${Object.keys(NLN).map(k=>`${NLN[k]} ${c[k]}칸`).join(", ")}${hold?`, 보류 ${hold}칸`:""}으로 나눴습니다.`,crit.length?`나눈 기준은 ${crit.join(", ")}입니다.`:"",np!=null&&np<P.length-1?P[np]:"",nTM()?`AI 토큰은 분기 한도 ${cap}을 ${nTM()} 나눴습니다.`:"",nd!=null?D[nd]:""].filter(Boolean).join(" ");};
+ const nOpts=()=>{const P=nP(),D=nD();const g=(lab,arr,cur,set)=>`<p style="margin-top:10px"><b>${lab}</b></p><div class="opts" role="group" aria-label="${lab}">${arr.map((t,i)=>`<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${cur===i}" ${A(()=>{set(i);d3();})}><span class="k">${i+1}</span><span>${t}</span></button>`).join("")}</div>`;
+  return g("인용할 팀 원칙",P,np,i=>{np=i;})+g("하지 않을 일과 다시 볼 때",D,nd,i=>{nd=i;})+`<div class="happen" style="margin-top:10px"><span class="label">보낼 공지문</span>${noticeText()}</div>`;};const CR=["효과","비용","장애·보안 위험","작년 실적","리더 요청량","팀장 재량"];
  /* C-5 (2026-11-25): 공지에 고른 기준과 실제 배분이 어긋나면 보내기 전에 한 줄로 알린다(보내는 것은 막지 않음) */
  const noticeGap=()=>{const L=[];const risk=crit.includes("장애·보안 위험");
   if(risk&&(c.SEC<=1||c.GROW>=4||c.SEC+c.RUN<4))L.push(`공지에 고른 기준 "장애·보안 위험"과 실제 배분이 어긋납니다. 예방·보안(SEC) ${c.SEC}칸 · 기존 운영(RUN) ${c.RUN}칸 · 추가 제안(GROW) ${c.GROW}칸입니다.`);
@@ -54,11 +63,11 @@ function SC_ALLOC(s){
   if(crit.length&&tb.length&&!tb.some(x=>crit.includes(x)))L.push(`토큰은 ${tn} 나눴는데, 공지 기준에 이와 맞는 기준(${tb.join(" 또는 ")})이 없습니다.`);
   return L.length?`<div class="happen"><span class="label">보내기 전에</span>${L.join("<br>")}<br><small>그대로 보내도 됩니다. 공지한 기준은 이후 배분·중재·평가에서 근거로 다시 쓰입니다.</small></div>`:"";};
  const d3=()=>{paint("");
-  shell(`<div class="pane"><div class="eyebrow">구성원 공지문</div><h2>왜 이렇게 나눴는지 쓰세요</h2>${(()=>{const TM=G.f["c_4-2b_A"]?(((G.roundTok||{})[1]||0)>0?"1분기에 쓴 양대로":"리더들이 요청한 양대로"):G.f["c_4-2b_B"]?"토큰당 기대 효과가 큰 모듈부터":G.f["c_4-2b_C"]?"다섯 모듈에 똑같이":"정하지 않음";const LN={RUN:"기존 운영",AI:"AI 전환",GROW:"추가 제안",SEC:"예방·보안"};return `<div class="secbox" style="background:var(--sunk);border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-size:13.5px;line-height:1.6"><b>무엇을 알리나요?</b> 방금 정한 두 가지를 팀원 30명에게 알리는 공지입니다. 공지문은 주로 <b>여력 10칸을 왜 이렇게 나눴는지</b>를 설명하고, 토큰은 한두 문장으로 덧붙이면 됩니다.<br>· <b>여력 10칸</b>: ${Object.keys(LN).map(k=>`${LN[k]}(${k}) ${c[k]}칸`).join(" · ")}${hold?` · 보류 ${hold}칸`:""}<br>· <b>AI 토큰</b>: 분기 한도 ${cap} · ${TM} 나눔<br><b>기준을 고르는 이유</b> 공지에 담은 기준은 팀이 아는 기준이 되어, 뒤에서 배분·중재·평가를 결정할 때 근거로 고를 수 있습니다(규칙 ①: 공개하지 않은 기준은 근거로 쓸 수 없습니다). 실제로 나눈 방식과 다른 기준을 적으면 팀원들이 알아챕니다.</div>`;})()}<p><b>공지에 담을 배분 기준을 고르세요</b> <span class="note">(여러 개 고를 수 있습니다)</span></p><div class="btns">${CR.map(x=>BTN(()=>{txt=$("nt").value;const i=crit.indexOf(x);if(i>=0)crit.splice(i,1);else crit.push(x);d3();},x,crit.includes(x)?"main":"")).join("")}</div>${noticeGap()}
-  <label class="label" for="nt">공지문 3~5문장 · 어디에 몇 칸을 줬는지, 왜 그렇게 나눴는지(고른 기준), 그래서 무엇을 하지 않기로 했는지</label><textarea id="nt" style="min-height:130px">${txt}</textarea>
+  shell(`<div class="pane"><div class="eyebrow">구성원 공지문</div><h2>공지문을 맞추세요</h2>${(()=>{const TM=G.f["c_4-2b_A"]?(((G.roundTok||{})[1]||0)>0?"1분기에 쓴 양대로":"리더들이 요청한 양대로"):G.f["c_4-2b_B"]?"토큰당 기대 효과가 큰 모듈부터":G.f["c_4-2b_C"]?"다섯 모듈에 똑같이":"정하지 않음";const LN={RUN:"기존 운영",AI:"AI 전환",GROW:"추가 제안",SEC:"예방·보안"};return `<div class="secbox" style="background:var(--sunk);border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-size:13.5px;line-height:1.6"><b>무엇을 알리나요?</b> 방금 정한 두 가지를 팀원 30명에게 알리는 공지입니다. 공지문은 주로 <b>여력 10칸을 왜 이렇게 나눴는지</b>를 설명하고, 토큰은 한두 문장으로 덧붙이면 됩니다.<br>· <b>여력 10칸</b>: ${Object.keys(LN).map(k=>`${LN[k]}(${k}) ${c[k]}칸`).join(" · ")}${hold?` · 보류 ${hold}칸`:""}<br>· <b>AI 토큰</b>: 분기 한도 ${cap} · ${TM} 나눔<br><b>기준을 고르는 이유</b> 공지에 담은 기준은 팀이 아는 기준이 되어, 뒤에서 배분·중재·평가를 결정할 때 근거로 고를 수 있습니다(규칙 ①: 공개하지 않은 기준은 근거로 쓸 수 없습니다). 실제로 나눈 방식과 다른 기준을 적으면 팀원들이 알아챕니다.</div>`;})()}<p><b>공지에 담을 배분 기준을 고르세요</b> <span class="note">(여러 개 고를 수 있습니다)</span></p><div class="btns">${CR.map(x=>BTN(()=>{const i=crit.indexOf(x);if(i>=0)crit.splice(i,1);else crit.push(x);d3();},x,crit.includes(x)?"main":"")).join("")}</div>${noticeGap()}
+  <p class="note" style="margin-top:10px">배분 숫자와 고른 기준, 토큰은 공지문에 자동으로 들어갑니다. 아래 두 칸만 고르세요. 정답은 없습니다.</p>${nOpts()}
   <p><b>어떻게 보낼까요?</b></p><div class="opts">
-  <button class="opt" ${G.time<2?"disabled":""} ${A(()=>{txt=$("nt").value;const rd=readable(txt,20);if(!rd.ok){nwarn="공지문: "+rd.why;d3();return;}nwarn="";send("full");})}><span class="k">·</span><span>쓴 공지문을 팀 전체에 보낸다</span><span class="cost">⏳2</span>${G.time<2?`<span class="why">${lackText(2-G.time)}</span>`:""}</button>${G.time<2?borrowLink(2-G.time,()=>{txt=$("nt").value;d3();}):""}
-  <button class="opt" ${G.time<1?"disabled":""} ${A(()=>send("num"))}><span class="k">·</span><span>배분 숫자만 알린다</span><span class="cost">⏳1</span>${G.time<1?`<span class="why">${lackText(1-G.time)}</span>`:""}</button>${G.time<1?borrowLink(1-G.time,()=>{txt=$("nt").value;d3();}):""}
+  <button class="opt" ${G.time<2?"disabled":""} ${A(()=>{txt=noticeText();if(np==null||nd==null){nwarn="공지문: 인용할 팀 원칙과 하지 않을 일 칸을 먼저 고르세요.";d3();return;}nwarn="";send("full");})}><span class="k">·</span><span>이 공지문을 팀 전체에 보낸다</span><span class="cost">⏳2</span>${G.time<2?`<span class="why">${lackText(2-G.time)}</span>`:""}</button>${G.time<2?borrowLink(2-G.time,()=>{d3();}):""}
+  <button class="opt" ${G.time<1?"disabled":""} ${A(()=>send("num"))}><span class="k">·</span><span>배분 숫자만 알린다</span><span class="cost">⏳1</span>${G.time<1?`<span class="why">${lackText(1-G.time)}</span>`:""}</button>${G.time<1?borrowLink(1-G.time,()=>{d3();}):""}
   <button class="opt" ${A(()=>send("none"))}><span class="k">·</span><span>보내지 않는다</span><span class="cost">0</span></button></div>${nwarn?`<div class="happen"><span class="label">보내기 전에</span>${nwarn}</div>`:""}</div>`);
  };
  /* 줄일 칸의 순서를 실제로 고른다. 여력이 줄 때 이 순서대로 줄인다 */
@@ -78,7 +87,7 @@ function SC_ALLOC(s){
   <div class="opts">${Object.keys(CELLN).map(k=>row(k,ord.indexOf(k))).join("")}</div>
   <div class="foot"><span class="note num">${ord.length}/4${ord.length?` · ${ord.map((k,i)=>`${i+1}. ${k}`).join(" → ")}`:""}</span><span class="btns"><button class="btn main" ${ord.length===4?"":"disabled"} ${A(()=>{G.time-=.5;G.tu.all+=.5;G.cutOrder=ord.slice();applyFx("`planb_alloc`");record("4-2순서",ord.join(">"));next();})}>이 순서로 적어 둔다 · ⏳0.5</button>${BTN(next,"정하지 않는다")}</span></div></div>`);};
  const send=m=>{
-  txt=$("nt").value;const three=["효과","비용","장애·보안 위험"].every(x=>crit.includes(x));
+  txt=noticeText();const three=["효과","비용","장애·보안 위험"].every(x=>crit.includes(x));
   G.written.notice={기준:[...crit],글:m==="none"?"미공지":txt,방식:m};G.goal3={three,sent:m==="full"};
   const live={};let line="",forcedA=false;
   if(m==="full"){G.time-=2;G.tu.all+=2;G.tu.exp+=2;applyFx("안전+2 `alloc_notice`"+(three?" 사람+1":""),{live});applySig("④L",1,"4-2","공지");if(three)applySig("③L",1,"4-2","세 기준");
@@ -137,13 +146,24 @@ function SC_WRITE(s){
  /* AI 초안은 받는 사람마다 다르고, 그럴듯하지만 고쳐야 할 곳이 하나씩 섞여 있다 */
  const dOf=t=>{const ds=val(s.drafts);return (ds&&ds[t.k]&&ds[t.k].t)||val(s.draft);};
  const trapLeft=t=>{const ds=val(s.drafts);const tr=ds&&ds[t.k]&&ds[t.k].trap;return !!(tr&&tr.test(texts[t.k]));};
- const grab=()=>s.targets.forEach(t=>{const e=$("w"+t.k);if(e)texts[t.k]=e.value;});
+ /* 2026-11-29 병준님 요청: 주관식을 줄인다. COMPW에 조립 문장이 있는 장면(v3 12-6)은 칸마다 한 문장을 골라 글을 만든다.
+    점수는 예전과 같은 wrScore로 조립된 글을 본다. 승인 도구 초안은 고칠 곳이 섞인 문장을 칸에 미리 넣어 준다 */
+ const CW=(window.COMPW||{})[s.id],cp={},cord={};let skip=false;
+ const cOpts=t=>{const c=CW[t.k];return {a:CW.a(why),b:c.b.concat(draftUsed&&c.db?[c.db]:[]),c:c.c.concat(draftUsed&&c.dc?[c.dc]:[])};};
+ const cText=t=>{const o=cOpts(t),p=cp[t.k]||{};return ["a","b","c"].map(k=>p[k]!=null?o[k][p[k]]:null).filter(Boolean).join(" ");};
+ const cDone=()=>s.targets.every(t=>{const p=cp[t.k]||{};return p.a!=null&&p.b!=null&&p.c!=null;});
+ const grab=()=>s.targets.forEach(t=>{if(CW){texts[t.k]=skip?"":cText(t);return;}const e=$("w"+t.k);if(e)texts[t.k]=e.value;});
+ const cHtml=t=>{const o=cOpts(t),p=(cp[t.k]=cp[t.k]||{a:null,b:null,c:null}),c=CW[t.k];
+  const or=(cord[t.k]=cord[t.k]||{a:o.a.map((_,i)=>i).sort(()=>Math.random()-.5),b:c.b.map((_,i)=>i).sort(()=>Math.random()-.5),c:c.c.map((_,i)=>i).sort(()=>Math.random()-.5)});
+  if(or.a.length!==o.a.length){or.a=o.a.map((_,i)=>i).sort(()=>Math.random()-.5);p.a=null;}
+  const grp=(k,lab)=>{const base=k==="a"?o.a.length:c[k].length,idx=or[k].concat(o[k].length>base?[o[k].length-1]:[]);return `<p style="margin-top:10px"><b>${lab}</b></p><div class="opts" role="group" aria-label="${lab}">${idx.filter(i=>i<o[k].length).map((i,j)=>`<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${p[k]===i}" ${A(()=>{p[k]=i;d2();})}><span class="k">${j+1}</span><span>${o[k][i]}${i>=base?' <span class="note">· 승인 도구 초안</span>':""}</span></button>`).join("")}</div>`;};
+  return `<div class="task"><b>${val(t.n)}</b><span class="voice" style="font-size:15px">${val(t.q)}</span><p class="note">세 칸에서 한 문장씩 고르면 ${t.form}이 됩니다. 정답은 없습니다. 받는 사람이 무엇을 궁금해하는지 떠올리며 고르세요.</p>${grp("a","① 무엇을 기준으로 정했나")}${grp("b","② 이 질문에")}${grp("c","③ 다음은")}<div class="happen" style="margin-top:10px"><span class="label">보낼 ${t.form}</span>${cText(t)||'<span class="note">세 칸을 고르면 여기에 글이 만들어집니다.</span>'}</div></div>`;};
  const d2=()=>{paint("");
   const cl=(s.conds||[]).filter(c=>c.c(G)).map(c=>`<span>${c.t}</span>`).join("");
   const can=(G.token||0)>=5&&!draftUsed;
-  shell(`<div class="pane"><div class="eyebrow">${(s.targets||[]).length===1?"평가 결과 공지":"세 개의 설명"}</div><h2>${(s.targets||[]).length===1?`${val(s.targets[0].n)}에게 3~5문장으로 쓰세요`:"세 사람에게 각각 3~5문장으로 쓰세요"}</h2><p class="note">⏳은 들지 않습니다. 보낸 뒤에는 고칠 수 없습니다.</p>${cl?`<div class="cond">${cl}</div>`:""}
-  ${s.targets.map(t=>`<div class="task"><b>${val(t.n)}</b><span class="voice" style="font-size:15px">${val(t.q)}</span><label class="label" for="w${t.k}">${t.form}</label><textarea id="w${t.k}" style="min-height:110px">${texts[t.k]}</textarea></div>`).join("")}
-  <div class="foot"><button class="btn" ${can?"":"disabled"} ${A(()=>{grab();draftUsed=true;G.token-=5;G.tokSpent[G.quarter]=(G.tokSpent[G.quarter]||0)+5;G.f.ai_draft=true;s.targets.forEach(t=>texts[t.k]=dOf(t));d2();})}>승인 도구로 초안 받기 💳5</button><button class="btn main" ${A(send)}>${(s.targets||[]).length===1?"보내기":"세 편 보내기"}</button></div>${warn?`<div class="happen"><span class="label">보내기 전에</span>${warn}</div>`:""}</div>`);
+  shell(`<div class="pane"><div class="eyebrow">${(s.targets||[]).length===1?"평가 결과 공지":"세 개의 설명"}</div><h2>${CW?((s.targets||[]).length===1?`${val(s.targets[0].n)}에게 보낼 글을 맞추세요`:"세 사람에게 보낼 글을 맞추세요"):(s.targets||[]).length===1?`${val(s.targets[0].n)}에게 3~5문장으로 쓰세요`:"세 사람에게 각각 3~5문장으로 쓰세요"}</h2><p class="note">⏳은 들지 않습니다. 보낸 뒤에는 고칠 수 없습니다.</p>${cl?`<div class="cond">${cl}</div>`:""}
+  ${CW?s.targets.map(cHtml).join(""):s.targets.map(t=>`<div class="task"><b>${val(t.n)}</b><span class="voice" style="font-size:15px">${val(t.q)}</span><label class="label" for="w${t.k}">${t.form}</label><textarea id="w${t.k}" style="min-height:110px">${texts[t.k]}</textarea></div>`).join("")}
+  <div class="foot"><button class="btn" ${can?"":"disabled"} ${A(()=>{grab();draftUsed=true;G.token-=5;G.tokSpent[G.quarter]=(G.tokSpent[G.quarter]||0)+5;G.f.ai_draft=true;if(CW)s.targets.forEach(t=>{const c=CW[t.k],p=(cp[t.k]=cp[t.k]||{a:null,b:null,c:null});if(c.db)p.b=c.b.length;if(c.dc)p.c=c.c.length;});else s.targets.forEach(t=>texts[t.k]=dOf(t));d2();})}>승인 도구로 초안 받기 💳5</button>${CW?`<span class="btns"><button class="btn" ${A(()=>{skip=true;send();})}>보내지 않는다</button><button class="btn main" ${cDone()?"":"disabled"} ${A(()=>{skip=false;send();})}>${(s.targets||[]).length===1?"보내기":"세 편 보내기"}</button></span>`:`<button class="btn main" ${A(send)}>${(s.targets||[]).length===1?"보내기":"세 편 보내기"}</button>`}</div>${warn?`<div class="happen"><span class="label">보내기 전에</span>${warn}</div>`:""}</div>`);
  };
  let warn="";
  const send=()=>{grab();
@@ -156,7 +176,7 @@ function SC_WRITE(s){
   if(!missing&&sum>=6)applySig("④L",1,s.id,"세 편");if(missing){applySig("④P",1,s.id,"미공지");applyFx("안전-2 소문규칙",{live,rel:"rd"});}
   G.wrote[s.id]=sum;(G.wrotePieces=G.wrotePieces||{})[s.id]=Object.values(res);
   const lines=[];
-  s.targets.forEach(t=>{const n=res[t.k];if(n<0){lines.push(`${val(t.n)}: 미공지로 기록했습니다.`);return;}const i=n>=3?0:n===2?1:2;lines.push(`${val(t.n)}${/^[^"“:]{1,12}: /.test(t.reply[i][0])?" · ":": "}${t.reply[i][0]}`);{const h=(G.wroteHit||{})[s.id+t.k]||[];lines.push(`<span class="note">└ 자동 참고 채점 ${n}/3${h.length?" · 찾은 것: "+h.join(", "):""}${miss[t.k]&&miss[t.k].length?" · 없던 것: "+miss[t.k].join(", "):""}${(flag[t.k]||[]).length?" · "+flag[t.k].join(" · "):""}. 낱말을 찾는 참고 점수이며, 최종 평가는 사람이 합니다.</span>`);}applyFx(t.reply[i][1],{live});});
+  s.targets.forEach(t=>{const n=res[t.k];if(n<0){lines.push(`${val(t.n)}: 미공지로 기록했습니다.`);return;}const i=n>=3?0:n===2?1:2;lines.push(`${val(t.n)}${/^[^"“:]{1,12}: /.test(t.reply[i][0])?" · ":": "}${t.reply[i][0]}`);{const h=(G.wroteHit||{})[s.id+t.k]||[];lines.push(`<span class="note">└ ${CW?"세 요소 점검":"자동 참고 채점"} ${n}/3${h.length?" · 찾은 것: "+h.join(", "):""}${miss[t.k]&&miss[t.k].length?" · 없던 것: "+miss[t.k].join(", "):""}${(flag[t.k]||[]).length?" · "+flag[t.k].join(" · "):""}${CW?". 고른 문장에 기준, 질문에 대한 답, 기한 있는 다음 단계가 담겼는지 센 점수입니다.":". 낱말을 찾는 참고 점수이며, 최종 평가는 사람이 합니다."}</span>`);}applyFx(t.reply[i][1],{live});});
   if(draftUsed){const tg=s.targets.filter(t=>texts[t.k].trim());(G.draftLog=G.draftLog||{})[s.id]={n:tg.length,left:tg.filter(t=>trapLeft(t)).length};}
   if(s.bad6&&texts.f.includes("140시간")&&draftUsed)applyFx("B6+10");
   if(copy){G.f.copy_voice=true;applyFx("헬씨푸드만족-2 안전-2",{live});lines.push("유 과장: \""+vary("copyF",["사내 공지가 잘못 온 줄 알았습니다.","저희한테 온 메일이 맞나요? 팀 공지 같아서요.","받는 사람 이름만 바꾸신 것 같습니다."])+"\"");lines.push("게시판: \""+vary("copyT",["고객한테 보낸 메일이네.","위에 낸 보고서를 그대로 붙였네요.","이 글, 우리한테 쓴 게 아닌데요."])+"\"");}

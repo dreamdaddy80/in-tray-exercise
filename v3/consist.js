@@ -46,7 +46,7 @@
   try{const hits=RULES.filter(r=>r.at===sceneId).map(r=>judge(r,choice,G)).filter(Boolean).sort((a,b)=>ORDER[a.st]-ORDER[b.st]);
    if(!hits.length)return "";
    const h=hits[0];
-   const more=hits.length>1?` 이 결정과 이어진 점검 ${hits.length}건은 성적표 ③ '일관성 점검'에 모아 둡니다.`:"";
+   const more=hits.length>1?` 이 결정과 이어진 점검 ${hits.length}건은 성적표 '결정' 탭의 '판단의 질'에 모아 둡니다.`:"";
    return `<p class="note cs-line cs-${h.st}"><b>일관성 점검</b> · 1월에 고른 핵심 과제 "${TASK[h.rule.task]}"${wa(TASK[h.rule.task])} ${ST[h.st]}입니다. ${h.text}${more}</p>`;
   }catch(e){return "";}}
  /* 성적표 ③: 이번 라운드 결정에서 모은 점검 결과 */

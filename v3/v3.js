@@ -174,17 +174,29 @@ SCENES.pledge=function(s){
 /* R1-2 핵심 과제: 무엇을 하는 화면인지 3단계로 보여 주고, 성적표 네 장을 화면 안에서 설명한다 */
 /* 피드백 2단계: 입력칸 예시를 모범답안이 아니라 쓰는 형식으로. 과제마다 같은 안내를 쓴다 */
 const TASK_EX=Array(8).fill("예: (메모에서 본 숫자나 사실) 때문에 (누가, 무엇이) (어떻게) 흔들린다.");
+/* 2026-11-29 병준님 요청: 각오를 쓰는 곳 외에는 주관식을 줄인다. 근거는 직접 쓰지 않고 세 문장 중에서 고른다.
+   문장마다 점검 세 요소(①숫자·사실 ②누가·무엇이 ③어떻게 흔들리는지)를 다르게 담았다. 순서는 섞어서 보여 준다 */
+const TASK_WHY=[
+ ["정다은 님 메일의 \"저희 모듈에서 만들었고\"처럼 추가 과제를 운영 인원이 떠안고 있어, 매출이 늘수록 운영 대응이 지연된다.","추가 과제를 운영 모듈 인원이 떠안고 있어, 매출이 늘수록 운영 대응이 지연된다.","매출과 운영은 둘 다 중요하니 올해 균형을 잘 잡아야 한다."],
+ ["서하준 님이 외부 AI로 로그 분석 시간을 1/5로 줄인 것처럼 쓰는 곳이 늘고 있어, 기준이 없으면 모듈마다 토큰 비용이 커질 수 있다.","쓰는 곳마다 기준이 달라 모듈별 토큰 비용이 커질 수 있다.","AI는 앞으로 더 많이 쓰게 될 테니 미리 생각해 둘 일이다."],
+ ["익명 메일에 \"KPI를 다 채우고도 왜 B인지 아무도 말해주지 않았다\"는 말이 있어, 구성원이 평가를 믿지 못하고 불신이 쌓인다.","기준이 보이지 않으면 구성원은 등급을 믿지 못하고 불신이 쌓인다.","평가는 언제나 민감한 주제라 신경 써야 한다."],
+ ["김 사원이 3주째 야간 대기 중인데 강태식 리더가 또 김 사원을 세우려 해, 번아웃과 이탈 위험이 커진다.","야간 대기가 같은 팀원에게 반복되면 지쳐서 떠날 수 있다.","업무 배분은 공평하게 하려고 노력해야 한다."],
+ ["서하준 님이 장애 로그를 외부 AI에 돌려 분석 시간을 1/5로 줄였는데, 승인 절차가 없어 고객 데이터가 밖으로 나갈 위험이 있다.","팀원이 각자 외부 AI를 쓰기 시작하면 고객 데이터가 밖으로 나갈 위험이 있다.","새로운 기술은 잘 살펴보고 도입하는 것이 좋다."],
+ ["E-417이 작년에 3회 났는데도 예방 작업은 KPI에 없어, 오 사원 같은 팀원이 예방을 할 이유가 줄어든다.","예방은 해도 표가 나지 않아 팀원의 예방 작업이 묻히고, 같은 장애가 반복된다.","보이지 않는 일도 소중하다는 것을 기억해야 한다."],
+ ["헬씨푸드 임원이 작년 4분기 장애 보고서를 다시 읽었다고 해서, 이번 달 보고서에 가용성 숫자가 빠지면 신뢰가 떨어진다.","헬씨푸드가 장애 이력을 묻고 있어 보고서에 가용성이 빠지면 신뢰가 떨어진다.","보고서는 정해진 형식대로 잘 챙기면 된다."],
+ ["정다은 님이 \"5페이지 수치만 봐주시면\" 된다고 했고, 내일 임원 보고에서 수치가 틀리면 헬씨푸드의 신뢰를 잃는다.","제안서 수치가 틀리면 헬씨푸드 임원 앞에서 신뢰를 잃는다.","내일 일정이라 오늘 안에 끝내 두는 것이 좋다."]];
 const SC_DEF={성과:"헬씨푸드가 만족하는가 · 약속한 서비스를 지켰는가",재무:"팀 손익 · 매출, 운영비, 토큰 비용",사람:"팀원 30명의 몰입과 목소리",안정:"시스템 가용성 · 장애 · 보안"};
 SC_TASKS=function(s){
  const pick=[],data={};
  const order=s.items.map((_,i)=>i).sort(()=>Math.random()-.5);
- const keep=()=>pick.forEach(i=>{const a=$("t"+i),b=$("c"+i),b2=$("d"+i);if(a)data[i]={t:a.value,c:b.value,c2:b2&&b2.value!==b.value?b2.value:""};});
- const taskBox=i=>`<div class="task"><label class="label" for="c${i}">② 이 문제가 영향을 주는 성적표 (1~2장)</label><div class="btns"><select id="c${i}"><option value="">고르세요</option>${SCORES.map(c=>`<option value="${c}" ${data[i]&&data[i].c===c?"selected":""}>${SL(c)}</option>`).join("")}</select><select id="d${i}" aria-label="영향을 주는 성적표 한 장 더"><option value="">한 장 더 (없으면 비워 두세요)</option>${SCORES.map(c=>`<option value="${c}" ${data[i]&&data[i].c2===c?"selected":""}>${SL(c)}</option>`).join("")}</select></div><label class="label" for="t${i}">③ 왜 그렇게 보는지, 근거 한 문장</label><textarea id="t${i}" placeholder="${TASK_EX[i]||""}">${data[i]?data[i].t:""}</textarea></div>`;
+ const ordW={};const wOrd=i=>(ordW[i]=ordW[i]||[0,1,2].sort(()=>Math.random()-.5));
+ const keep=()=>pick.forEach(i=>{const b=$("c"+i),b2=$("d"+i);if(b)data[i]={t:(data[i]||{}).t||"",c:b.value,c2:b2&&b2.value!==b.value?b2.value:""};});
+ const taskBox=i=>`<div class="task"><label class="label" for="c${i}">② 이 문제가 영향을 주는 성적표 (1~2장)</label><div class="btns"><select id="c${i}"><option value="">고르세요</option>${SCORES.map(c=>`<option value="${c}" ${data[i]&&data[i].c===c?"selected":""}>${SL(c)}</option>`).join("")}</select><select id="d${i}" aria-label="영향을 주는 성적표 한 장 더"><option value="">한 장 더 (없으면 비워 두세요)</option>${SCORES.map(c=>`<option value="${c}" ${data[i]&&data[i].c2===c?"selected":""}>${SL(c)}</option>`).join("")}</select></div><p class="label" style="margin-top:8px">③ 왜 그렇게 보는지, 가장 가까운 근거</p><div class="opts" role="group" aria-label="근거">${wOrd(i).map((w,j)=>{const t=TASK_WHY[i][w];return `<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${!!data[i]&&data[i].t===t}" ${A(()=>{keep();data[i]=Object.assign(data[i]||{c:"",c2:""},{t});draw();})}><span class="k">${"abc"[j]}</span><span>${t}</span></button>`;}).join("")}</div></div>`;
  const draw=()=>{paint("");
-  const ok=()=>pick.length===3&&pick.every(i=>{const a=$("t"+i),b=$("c"+i);return a&&readable(a.value,6).ok&&b&&b.value;});
+  const ok=()=>pick.length===3&&pick.every(i=>{const b=$("c"+i);return data[i]&&data[i].t&&b&&b.value;});
   shell(`<div class="pane">${head(s)}
   <p>받은편지함을 닫고 10시 첫 팀 아침 회의 전, 메모장을 엽니다. 방금 본 일들 가운데 <b>올해 1년 동안 팀장으로서 붙잡아야 할 진짜 문제</b>를 가려내는 시간입니다.</p>
-  <ol class="steps"><li><b>아래 여덟 가지 중 3개를 고릅니다.</b> <span class="num">(${pick.length}/3)</span> 모두 실제로 일어나는 일입니다. 오늘 급한 일과 1년 내내 남을 문제를 구분해 보세요.</li><li><b>고른 문제마다, 영향을 주는 성적표를 1~2장 고릅니다.</b> 문제를 누르면 바로 아래에 칸이 열립니다.</li><li><b>근거를 한 문장으로 씁니다.</b> 세 개를 다 채우면 [메모 닫기]가 켜집니다.</li></ol>
+  <ol class="steps"><li><b>아래 여덟 가지 중 3개를 고릅니다.</b> <span class="num">(${pick.length}/3)</span> 모두 실제로 일어나는 일입니다. 오늘 급한 일과 1년 내내 남을 문제를 구분해 보세요.</li><li><b>고른 문제마다, 영향을 주는 성적표를 1~2장 고릅니다.</b> 문제를 누르면 바로 아래에 칸이 열립니다.</li><li><b>근거를 하나 고릅니다.</b> 세 개를 다 고르면 [메모 닫기]가 켜집니다.</li></ol>
   <div class="sc4"><span class="label">성적표 네 장 · 팀의 1년을 재는 지표 (왼쪽 계기판에 늘 보입니다)</span>${SCORES.map(k=>`<div><b>${SL(k)}</b><span>${SC_DEF[k]}</span></div>`).join("")}</div>
   ${s.id==="1-3"||/1월/.test(s.when||"")?morningMirror():""}<details class="ref"><summary>참고 카드</summary><p style="margin-top:6px">${s.ref}</p></details>
   <div class="opts">${order.map(i=>{const on=pick.includes(i);return `<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${on}" ${A(()=>{keep();const j=pick.indexOf(i);if(j>=0)pick.splice(j,1);else if(pick.length<3)pick.push(i);draw();})}><span class="k">${on?"✓":""}</span><span>${s.items[i]}</span></button>${on?taskBox(i):""}`}).join("")}</div>
@@ -194,10 +206,10 @@ SC_TASKS=function(s){
    if(pick.some(i=>i>=6))G.f.urgent_task=true;
    record(s.id,pick.map(i=>i+1).join(","));
    /* 피드백 2단계: 고른 과제가 어디에 다시 나오는지 미리 알려 주지 않는다. 이어짐은 성적표 ③ '일관성 점검'에서 돌아본다 */
-   paint("");shell(`<div class="pane">${head(s)}<h2>메모를 닫았습니다</h2><div class="happen"><span class="label">올해의 핵심 과제</span>${pick.map(i=>`<b>${s.items[i]}</b>`).join("<br>")}</div><p class="note">이 과제들이 올해의 결정과 어떻게 이어졌는지는 Round 1 성적표 ③ '일관성 점검'에서 돌아봅니다.</p><div class="foot"><span></span><button class="btn main" ${A(next)}>1월 둘째 주 주간 회의로</button></div></div>`);
+   paint("");shell(`<div class="pane">${head(s)}<h2>메모를 닫았습니다</h2><div class="happen"><span class="label">올해의 핵심 과제</span>${pick.map(i=>`<b>${s.items[i]}</b>`).join("<br>")}</div><p class="note">이 과제들이 올해의 결정과 어떻게 이어졌는지는 Round 1 성적표 '결정' 탭의 '판단의 질'에서 돌아봅니다.</p><div class="foot"><span></span><button class="btn main" ${A(next)}>1월 둘째 주 주간 회의로</button></div></div>`);
   })}>메모 닫기</button></div></div>`);
   const up=()=>{$("tgo").disabled=!ok();};
-  pick.forEach(i=>{$("t"+i).oninput=up;$("c"+i).onchange=up;});up();
+  pick.forEach(i=>{$("c"+i).onchange=()=>{keep();up();};const d=$("d"+i);if(d)d.onchange=keep;});up();
  };
  draw();
 };
@@ -270,7 +282,7 @@ get("6-3").cases.forEach(c=>{c.conds=(c.conds||[]).concat([{c:g=>!!g.f.task_4,t:
 
 /* ---------- 프롤로그 (03-1) ---------- */
 const P0=get("P0");P0.title="헬씨푸드 운영팀 신임 팀장, 첫 1년";
-P0.body=["세 번의 라운드 · 라운드마다 약 20분 · 라운드가 끝나면 자동 저장됩니다.","이 시뮬레이션에는 정답 선택지가 없습니다. 좋은 선택에도 대가가 있고, 나쁜 선택이 당장은 통하기도 합니다.","입력한 내용은 교육 목적의 채점에만 쓰이며, 인사 평가와 연결되지 않습니다."];
+P0.body=["세 번의 라운드 · 라운드마다 약 20분 · 라운드가 끝나면 자동 저장됩니다.","이 시뮬레이션에는 정답 선택지가 없습니다. 좋은 선택에도 대가가 있고, 나쁜 선택이 당장은 통하기도 합니다.","입력한 내용은 교육 목적으로만 쓰이며, 인사 평가와 연결되지 않습니다."];
 {const d=get("P1");const seen={};d.items=d.items.filter(it=>{seen[it.a]=(seen[it.a]||0)+1;return seen[it.a]<=2;});d.intro=["지금까지 일해 온 방식대로 답해 주세요. 성격 검사가 아니고, 옳은 답도 없습니다. 8문항입니다."];}
 const DOCS=[
  {id:"V3B1",type:"doc",title:"팀과 올해의 조건",html:`<p>퓨쳐테크 헬씨푸드 운영팀. IT 서비스 기업 퓨쳐테크에서 고객사 헬씨푸드(식품업계 1위)의 원료 수입부터 해외 공장 라인, 판촉까지를 받치는 IT 시스템을 운영하는 30명의 팀입니다. 이 시스템이 멈추면 헬씨푸드의 사업이 함께 멈춥니다.</p><p>3년째 인원은 그대로인데 일은 늘었습니다. 헬씨푸드는 올해도 운영비 동결을 요구할 것이고, 퓨쳐테크는 2028년 AI Native 전환을 선언했습니다. 토큰 비용은 팀 손익에 그대로 잡힙니다. 작년 말에는 KPI를 다 채우고도 A를 받지 못한 팀원들이 이의를 제기했습니다. 무엇이 등급을 갈랐는지 아무도 설명해 주지 않았다는 이유였습니다.</p><p>당신은 이 팀에서 5년 넘게 일한 엔지니어였고, 1월 1일부로 팀장이 되었습니다. 어제까지 "선배"라고 부르던 사람이 오늘부터 당신의 팀원입니다.</p>`},
@@ -588,7 +600,7 @@ SCENES.roundEnd=function(s){
    cards.push({id,sc:{...sc,title:"누구를 만나지 않기로 했는가"},opts:[],mine:null,pick:true,
     special:`<div class="pk-grid">${row("만난 리더",met.map(k=>LD[k].n).join(", ")||"없음")}${row("만나지 않은 리더",doc.map(k=>LD[k].n).join(", ")||"없음")}${row("쓴 시간",`⏳${cost}`)}${dec.bor!=null?row("야근으로 빌린 시간",dec.bor?`⏳${dec.bor}`:"없음"):""}${row("이견이 큰 세 사람(이수진·강태식·정다은) 중 만난 사람",`${hit.length}명${hit.length?` (${hit.map(k=>LD[k].n).join(", ")})`:""}`)}</div><p class="note">만나지 않은 리더 ${doc.length}명의 KPI는 아래 '만나지 않은 결과' 카드로 따로 보여 줍니다.</p>`,act:sumLog(e=>e.id==="R1-pick")});}return;}
   if(id==="1-3"){const dec=lastDec(x=>x.scene==="1-3");if(dec)cards.push({id,sc,opts:[],mine:null,special:`고른 과제: ${(((G.written||{}).tasks)||[]).map(x=>x.과제).join(" · ")||dec.choice}`,act:sumLog(e=>e.id==="1-3")});return;}
-  if(id==="6-2"){const ds=(G.decisions||[]).slice(st.dec||0).filter(x=>x.scene==="6-2"||/^6-2/.test(x.scene));if(ds.length)cards.push({id,sc,opts:[],mine:null,special:"하반기 계약 결과를 세 사람(대상마다 다른 관심사)에게 설명하는 글을 고르고 썼습니다. 결과는 ③ 판단의 질 탭의 서술형 미리 보기에서 볼 수 있습니다.",act:sumLog(e=>e.id==="6-2")});return;}
+  if(id==="6-2"){const ds=(G.decisions||[]).slice(st.dec||0).filter(x=>x.scene==="6-2"||/^6-2/.test(x.scene));if(ds.length)cards.push({id,sc,opts:[],mine:null,special:"하반기 계약 결과를 세 사람(대상마다 다른 관심사)에게 설명하는 글을 고르고 맞췄습니다. 결과는 이 탭 아래 '판단의 질'의 고른 문장 점검에서 볼 수 있습니다.",act:sumLog(e=>e.id==="6-2")});return;}
   if(id==="4-2"){const c4=((G.post||{}).R2||{}).cells;if(G.cells)cards.push({id,sc:{...sc,title:"여력 배분"},opts:[],mine:null,special:`내 배분(4월): ${["RUN","AI","GROW","SEC"].map(k=>k+" "+((c4||G.cells)[k]||0)+"칸").join(" · ")}${c4&&["RUN","AI","GROW","SEC"].some(k=>(c4[k]||0)!==(G.cells[k]||0))?` → 지금: ${["RUN","AI","GROW","SEC"].map(k=>k+" "+(G.cells[k]||0)+"칸").join(" · ")}${teamN()<30?" (8월 본사 차출 반영)":""}`:""}${c4&&G.f.f_pilot?" · GROW 1칸은 헬씨푸드 시범 과제가 쓰고 있습니다":""}`,act:sumLog(e=>e.id==="4-2")});return;}
   const caseIds=AR(sc.cases).map(c=>c&&c.id).filter(Boolean);
   const dec=lastDec(x=>x.scene===id||caseIds.includes(x.scene));if(!dec)return;
@@ -606,6 +618,16 @@ SCENES.roundEnd=function(s){
   if(c.match===false&&c.tk&&c.best.length&&c.best.every(k=>c.tk.includes(k)))c.tkLocked=true; /* 2026-11-27 A안: 좋은 리더의 선택이 토큰 부족으로 잠겨 있어도 판정은 그대로 하고, 긴급 증액으로 열 수 있었다는 쟁점을 함께 보여 준다 */});
  const docN=cards.filter(c=>c.doc).length;
  const judged=cards.filter(c=>c.match!=null),matchN=judged.filter(c=>c.match).length;
+ /* 2026-11-29 성적표 개편용: 결정별 영향 표시와 잘한·아쉬운 결정 상위 3개 */
+ const cardsMine=cards.filter(c=>!c.doc);
+ const cName=c=>c.pick?"KPI 면담 대상":(nameOf(c.id)||strip(c.sc.title));
+ const cMag=c=>{const d=(c.act&&c.act.d)||{},t=(c.act&&c.act.tr)||{};return Object.values(d).reduce((a,v)=>a+Math.abs(v||0),0)+Object.values(t).reduce((a,v)=>a+Math.abs(v||0),0)/2;};
+ const impChips=(c,n)=>{const out=[];const a=c.act||{};["성과","재무","사람","안정","F"].forEach(k=>{const v=(a.d||{})[k];if(v)out.push([KL[k],v]);});LKS.forEach(k=>{const v=(a.tr||{})[k];if(v)out.push([LD[k].n+" 신뢰",v]);});
+  return out.sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,n||3).map(x=>`<span class="hl-chip ${x[1]>0?"good":"bad"}">${x[0]} ${sg(x[1])}</span>`).join("");};
+ const vioSet=(()=>{try{const vk=(window.violationsOf?violationsOf(r):[]).map(v=>v.k);const ix=window.lineIndex?lineIndex().scene:{};const fxT=o=>{const f=o&&o.fx;return typeof f==="function"?String(f):String(f||"");};
+  return new Set(cardsMine.filter(c=>c.mine!=null&&(ix[c.id==="3-1"?"3-1-2":c.id]||[]).some(k=>vk.includes(k)&&fxT((c.opts||[]).find(o=>o.k===c.mine)).indexOf("`"+k+"`")>=0)));}catch(e){return new Set();}})();
+ const goodTop=judged.filter(c=>c.match&&!vioSet.has(c)).slice().sort((a,b)=>cMag(b)-cMag(a)).slice(0,3);
+ const badTop=[...cardsMine.filter(c=>vioSet.has(c)),...judged.filter(c=>!c.match&&!vioSet.has(c)).slice().sort((a,b)=>cMag(b)-cMag(a))].slice(0,3);
  /* 점수와 원인 */
  const K5=[["성과","고객","헬씨푸드가 만족하는가, 약속한 서비스를 지켰는가"],["재무","재무","팀 손익: 매출, 운영비, 토큰 비용"],["사람","구성원",`팀원 ${teamN()}명의 몰입과 목소리`],["안정","서비스 안정","시스템 가용성, 장애, 보안"],["F","헬씨푸드 만족","헬씨푸드가 우리 팀을 얼마나 만족스러워하는가"]];
  const now=k=>k==="F"?G.fsat:G.score[k],was=k=>k==="F"?(st.fsat??50):(st.score[k]??50);
@@ -645,7 +667,7 @@ SCENES.roundEnd=function(s){
  if(cons.length&&fitN<cons.length)weak.push(`근거를 고른 ${cons.length}건 중 ${cons.length-fitN}건이 합의한 기준과 맞지 않았습니다.`);
  if(v0!=null&&v1!=null&&v1<v0-5)weak.push(`팀 발언량이 ${v0}에서 ${v1}로 줄었습니다. 팀원들이 말을 아끼기 시작했다는 신호입니다.`);
  if(best!=null&&ax[best]>=60)good.push(`<b>${AXN3[best]}</b>에서 리더 행동이 ${ax[best]}%였습니다.`);
- judged.filter(c=>c.match).slice(0,2).forEach(c=>{const cost=costOf(c);good.push(`<b>${nameOf(c.id)}</b>에서 좋은 리더의 선택과 같은 길을 골랐습니다.${cost?` 다만 비용이 컸습니다(${cost}). 같은 선택을 하면서 그 대가를 줄일 방법을 ① 결정 돌아보기에서 찾아보세요.`:""}`);});
+ judged.filter(c=>c.match).slice(0,2).forEach(c=>{const cost=costOf(c);good.push(`<b>${nameOf(c.id)}</b>에서 좋은 리더의 선택과 같은 길을 골랐습니다.${cost?` 다만 비용이 컸습니다(${cost}). 같은 선택을 하면서 그 대가를 줄일 방법을 '결정' 탭에서 찾아보세요.`:""}`);});
  if(up.dv>=3){const c=causes(up.k,up.dv).filter(x=>!/^분기 말 연쇄/.test(x[0])&&x[1]>0)[0]; /* 피드백 2단계: 자동 정산은 잘한 점의 원인으로 들지 않는다 */if(c)good.push(`<b>${up.l}</b>${jo(up.l,"을","를")} ${sg(up.dv)} 끌어올렸습니다.${c?` 원인: 「${c[0]}」.`:""}`);}
  if(trUp.dv>=5)good.push(`<b>${LD[trUp.k].n}</b>의 신뢰가 ${sg(trUp.dv)} 올랐습니다.`);
  const AF=window.AX_FOCUS||{};
@@ -656,11 +678,14 @@ SCENES.roundEnd=function(s){
  if(G.trust[lowT]<45)focus.push(`<b>${LD[lowT].n}(${LD[lowT].m})</b> · 신뢰가 ${G.trust[lowT]}로 가장 낮습니다. 다음 라운드에서 이 리더가 걸린 결정은 먼저 1:1로 듣고, 프로필 카드에서 걱정과 거슬려하는 것을 확인하세요.`);
  if(hiS.length)focus.push(`<b>${LD[hiS[0]].m} 모듈 부담</b> · 스트레스 ${S(hiS[0])}입니다. 다음 배분에서 이 모듈의 칸을 늘리거나 부하 완화 조치를 먼저 쓰세요.`);
  if(!focus.length)focus.push("이번 라운드의 균형을 유지하세요. 다음 라운드는 더 무거운 상충이 기다립니다. 결정 전에 '누가 영향을 받는가, 그 사람에게 무엇을 설명할 것인가'를 먼저 확인하세요.");
- const TABS=["요약","① 결정 돌아보기","② 팀에 남은 것","③ 판단의 질","④ 습관","⑤ 다음 라운드 준비"]; /* 2026-11-26: 결과 코드 탭은 라운드 끝 화면의 보내기 카드로 옮김 */
+ /* 2026-11-29 성적표 개편: 탭 6개 → 4개. 첫 화면은 잘한 결정·아쉬운 결정·점수를 움직인 결정만 그림으로 보여 준다 */
+ const TABS=["한눈에 보기","결정","팀과 점수","습관과 다짐"]; /* 2026-11-26: 결과 코드 탭은 라운드 끝 화면의 보내기 카드로 옮김 */
  let tab=0;
- const sec=o=>`<div class="secbox"><div class="seclab">무엇을 보나</div><p>${o.what}</p>${o.how?`<div class="seclab">읽는 법</div><ul class="secul">${o.how.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>${o.body}${o.interp&&o.interp.length?`<div class="happen"><span class="label">내 결과 해석</span>${o.interp.map(x=>`· ${x}`).join("<br>")}</div>`:""}${o.q?`<div class="tcard"><span class="label">피드백 세션에서 생각해 볼 질문</span><p>${o.q}</p></div>`:""}`;
+ const sec=o=>`<details class="secbox sechelp"><summary>이 부분 읽는 법</summary><p>${o.what}</p>${o.how?`<ul class="secul">${o.how.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</details>${o.body}${o.interp&&o.interp.length?`<div class="happen"><span class="label">내 결과 해석</span>${o.interp.map(x=>`· ${x}`).join("<br>")}</div>`:""}${o.q?`<div class="tcard"><span class="label">피드백 세션에서 생각해 볼 질문</span><p>${o.q}</p></div>`:""}`;
  const ok=b=>b?`<b style="color:var(--good)">✓</b>`:`<b style="color:var(--bad)">✕</b>`;
- const go=i=>A(()=>{tab=i;draw();window.scrollTo(0,0);});
+ const OLD2NEW={0:0,1:1,2:2,3:1,4:3,5:3};
+ const go=i=>A(()=>{tab=OLD2NEW[i]??0;draw();window.scrollTo(0,0);});
+ const goN=i=>A(()=>{tab=i;draw();window.scrollTo(0,0);});
  const prevFocus=r>1&&G.written&&G.written["focus"+(r-1)];
  const T=[];
  /* 요약 */
@@ -679,7 +704,7 @@ SCENES.roundEnd=function(s){
    const vioC=cards.find(c=>!c.doc&&c.mine!=null&&(ix[c.id==="3-1"?"3-1-2":c.id]||[]).some(k=>vk.includes(k)&&fxT((c.opts||[]).find(o=>o.k===c.mine)).indexOf("`"+k+"`")>=0));
    const regret=vioC||cards.filter(c=>c.match===false).slice().sort((a,b)=>mag(b)-mag(a))[0]||null;
    const TH=window.LEX_TH||{};const imp=regret&&((TH[regret.id]||{}).imp||(C[regret.id]||{}).imp);
-   const nextA=imp||focus[0]||"다음 라운드에 의식적으로 연습해 볼 습관 하나를 ⑤에서 정해 보세요.";
+   const nextA=imp||focus[0]||"다음 라운드에 의식적으로 연습해 볼 습관 하나를 '습관과 다짐' 탭에서 정해 보세요.";
    return `<div class="sum3 sumtop">
     <button class="sumc" ${go(2)}><span class="seclab">가장 큰 원인 ${ctag(cause)}</span><b>${cause?nm(cause):altCause?altCause.t:"계기판을 움직인 결정 없음"}</b><small>${cause?"이번 라운드에 계기판을 가장 크게 움직인 내 결정":altCause?"선택지를 고른 결정 중에는 계기판을 움직인 것이 없습니다. 이번 변화는 이 기록에서 왔습니다":"점수 변화가 기록된 결정이 없습니다"}</small>${cause?`<span class="chips">${chips(cause.act)}</span>`:altCause?`<span class="chips">${chips({d:altCause.d})}</span>`:""}<em>② 팀에 남은 것 →</em></button>
     <button class="sumc" ${go(1)}><span class="seclab">가장 큰 후회 ${ctag(regret)}</span><b>${regret?nm(regret):"다시 고를 결정 없음"}</b><small>${regret?(regret===vioC?"넘어서는 안 되는 선을 넘은 결정입니다":mag(regret)>0?"좋은 리더와 다른 길을 고른 결정 가운데 계기판이 가장 크게 움직인 결정입니다":"좋은 리더와 다른 길을 고른 결정입니다(계기판 변화는 없었습니다)")+(regret===cause?". 가장 큰 원인과 같은 결정입니다":""):"좋은 리더와 다른 길을 고른 결정이 없습니다"}</small><em>① 결정 돌아보기 →</em></button>
@@ -718,7 +743,7 @@ SCENES.roundEnd=function(s){
    const cost=c.match?costOf(c):"";const badge=(c.tkLocked?`<span class="pill">토큰 잠김</span> `:"")+(c.match==null?"":c.match?`<span class="pill good">좋은 리더의 선택과 같음</span>${cost?`<span class="pill warn">비용이 컸던 결정 · ${cost}</span>`:""}`:`<span class="pill bad">좋은 리더라면 ${c.best.map(OQ).join(" 또는 ")} 쪽</span>`);
    const optRows=c.opts.length?`<div class="optcmp">${c.opts.map(o=>{const me=o.k===c.mine,bl=c.best.includes(o.k),L=/[①②③④]L/.test(String(o.sig||"")),P=/[①②③④]P/.test(String(o.sig||""));const pf=parseFx(o.fx);
      return `<div class="ocard${me?" me":""}"><div class="ohead">${strip(o.t)}</div><div class="otags">${me?`<span class="pill mine">내 선택</span>`:""}${bl?`<span class="pill good">좋은 리더의 선택</span>`:""}${L?`<span class="pill">리더 행동</span>`:""}${P?`<span class="pill warn">실무자 습관</span>`:""}</div>${o.gl&&o.gl.length?`<small class="note">▲ ${o.gl[0]||""}${o.gl[1]?` · ▼ ${o.gl[1]}`:""}</small>`:""}<div class="chips">${chips(pf,{empty:"점수 변화 없음"})}</div></div>`;}).join("")}</div><p class="note" style="margin:2px 0 0">선택지 칩은 그 선택의 <b>직접 효과</b>입니다(확률로 일어나는 일과 동맹·갈등으로 번지는 몫 제외).</p>`:"";
-   return `<details class="dcard" ${c.match===false||!judged.length?"open":""}><summary><span class="dt">${title}</span><span class="note">${strip(sc.when)||""}</span>${c.mine!=null?`<span class="dm">내 선택${mineO?` · ${strip(mineO.t).slice(0,26)}…`:""}</span>`:""}${badge}</summary>
+   return `<details class="dcard" id="dc-${c.id}" ${badTop[0]===c?"open":""}><summary><span class="dt">${title}</span><span class="note">${strip(sc.when)||""}</span>${c.mine!=null?`<span class="dm">내 선택${mineO?` · ${strip(mineO.t).slice(0,26)}…`:""}</span>`:""}${badge}<span class="dimp">${impChips(c,3)}</span></summary>
     <div class="dbody">${co.sit?`<p><span class="seclab">상황</span><br>${co.sit}</p>`:""}${co.pt?`<p><span class="seclab">쟁점</span><br>${co.pt}</p>`:""}${c.special?(c.pick?c.special:`<p>${c.special}</p>`):""}${c.tkLocked?`<p class="note">좋은 리더의 선택(${c.best.map(OQ).join(", ")})은 이 결정을 할 때 토큰이 모자라 잠겨 있었습니다. 긴급 증액(+40 · 재무 −2)으로 열 수 있었습니다. 열 가치가 있었는지가 이 결정의 쟁점입니다.</p>`:""}
     ${window.theoryBox?theoryBox(c,co.ld?LTX(co.ld):""):(co.ld?`<div class="ldbox"><span class="seclab">좋은 리더라면</span><p>${LTX(co.ld)}</p></div>`:"")}
     <details class="dmore"><summary>선택지 비교와 실제로 일어난 일</summary>${optRows}
@@ -726,7 +751,7 @@ SCENES.roundEnd=function(s){
   const ibNew=window.ibSectionHtml?ibSectionHtml(r,{chips,inboxAct,ld:(C.inbox||{}).ld||""}):"";
   const inbox=ibNew||mails.length?ibNew||`<details class="dcard"><summary><span class="dt">받은편지함</span><span class="dm">메일 ${mails.length}건 · ${Object.entries(mcount).map(([k,v])=>`${k} ${v}`).join(" · ")}</span></summary><div class="dbody"><p><span class="seclab">실제로 일어난 일</span><br><span class="chips">${chips(inboxAct)}</span></p><div class="ldbox"><span class="seclab">좋은 리더라면</span><p>${(C.inbox||{}).ld||""}</p></div></div></details>`:"";
   return sec({what:"이번 라운드에 내린 결정을 하나씩 다시 펼쳐, 각 선택지가 무엇을 얻고 잃는지, 내 선택이 실제로 리더 신뢰·계기판·업무량에 무엇을 남겼는지, 좋은 리더라면 어떻게 판단했을지 비교합니다.",
-   how:["결정마다 <b>상황 → 쟁점 → 이론으로 점검하기(근거 이론 · 이론이 권하는 행동 · 내 행동 · 차이 · 다음에 해 볼 행동)</b> 순서입니다. 선택지 비교와 점수 변화는 맨 아래 '선택지 비교와 실제로 일어난 일'을 누르면 펼쳐집니다. 이론 이름을 누르면 리더십 사전이 열립니다. 제목을 누르면 펼치고 접습니다. 좋은 리더와 다른 길을 고른 결정은 처음부터 펼쳐 둡니다.","<b>좋은 리더의 선택</b>은 이 과정이 가르치는 리더 행동(맡기기·기준 공개·우선순위·설명)에 가장 가까운 선택지입니다. 정답이 하나라는 뜻은 아닙니다. 다른 길을 골랐다면 그 이유를 스스로 설명할 수 있는지가 중요합니다.","선택지에 붙은 <b>리더 행동 / 실무자 습관</b> 표시는 ④ 습관 탭의 기록 기준입니다. 리더 행동 표시가 둘 이상인 장면에서는, 이 상황에서 대가가 가장 적은 쪽을 좋은 리더의 선택으로 골랐습니다. 세 선택지가 모두 리더 행동인 장면은 맞고 틀림을 판정하지 않습니다.","칩의 초록은 좋아진 것, 빨강은 나빠진 것입니다. 업무량은 늘면 빨강입니다."],
+   how:["결정마다 <b>상황 → 쟁점 → 이론으로 점검하기(근거 이론 · 이론이 권하는 행동 · 내 행동 · 차이 · 다음에 해 볼 행동)</b> 순서입니다. 선택지 비교와 점수 변화는 맨 아래 '선택지 비교와 실제로 일어난 일'을 누르면 펼쳐집니다. 이론 이름을 누르면 리더십 사전이 열립니다. 제목을 누르면 펼치고 접습니다. 좋은 리더와 다른 길을 고른 결정은 처음부터 펼쳐 둡니다.","<b>좋은 리더의 선택</b>은 이 과정이 가르치는 리더 행동(맡기기·기준 공개·우선순위·설명)에 가장 가까운 선택지입니다. 정답이 하나라는 뜻은 아닙니다. 다른 길을 골랐다면 그 이유를 스스로 설명할 수 있는지가 중요합니다.","선택지에 붙은 <b>리더 행동 / 실무자 습관</b> 표시는 '습관과 다짐' 탭의 기록 기준입니다. 리더 행동 표시가 둘 이상인 장면에서는, 이 상황에서 대가가 가장 적은 쪽을 좋은 리더의 선택으로 골랐습니다. 세 선택지가 모두 리더 행동인 장면은 맞고 틀림을 판정하지 않습니다.","칩의 초록은 좋아진 것, 빨강은 나빠진 것입니다. 업무량은 늘면 빨강입니다."],
    body:`${judged.length?`<div class="happen"><span class="label">한눈에</span>핵심 결정 ${judged.length}개 중 <b>${matchN}개</b>가 좋은 리더의 선택과 같았습니다.${judged.length-matchN?` 다른 길을 고른 ${judged.length-matchN}개를 먼저 펼쳐 보세요.`:""}${docN?`<br><small>핵심 결정은 내가 직접 고른 결정 가운데 좋은 리더의 선택이 정해진 것만 셉니다. 만나지 않은 리더의 문서안 ${docN}건은 내 선택이 아니므로 '만나지 않은 결과'로 따로 표시하고, 습관 기록에도 넣지 않습니다.</small>`:""}${(()=>{const S=window.ibStats?ibStats(r):null;return S&&S.n?`<br><small>받은편지함 ${S.n}건은 이 집계와 따로, 아래 '받은편지함' 참고 결정에 모았습니다(같음 ${S.L} · 다름 ${S.P} · 판정 없음 ${S.N}).</small>`:"";})()}</div>`:""}<div class="dlist">${cards.map(cardHtml).join("")}${inbox}</div>
    ${window.cinemaHtml&&cinemaHtml("R"+r)?`<div class="label" style="margin-top:16px">인생극장 · 가장 큰 갈림길에서 고르지 않은 길</div>${window.wxCineHtml?wxCineHtml(cinema("R"+r),{compact:true,q:false}):cinemaHtml("R"+r)}`:""}`,
    interp:[],q:"좋은 리더와 다른 길을 고른 결정 하나를 골라 보세요. 그때 무엇을 지키려고 그 길을 골랐나요? 같은 것을 지키면서 리더 행동에 더 가까운 방법은 없었을까요?"});};
@@ -784,14 +809,43 @@ SCENES.roundEnd=function(s){
  /* ⑤ 다음 라운드 준비 */
  T[5]=()=>{const fv=(G.written&&G.written["focus"+r])||"";
   return sec({what:"이번 라운드를 바탕으로, <b>부족했던 점</b>과 <b>잘한 점</b>을 정리하고 <b>다음 라운드에 무엇에 주안점을 두고 판단할지</b> 정합니다.",
-   how:["아래 목록은 앞의 탭에서 본 결정·계기판·리더·모듈·습관 기록에서 자동으로 뽑았습니다.","주안점은 다음 라운드에 실제로 만날 장면과 이어 두었습니다. 그 장면이 오면 이 페이지를 떠올리세요.","마지막 칸에 내 말로 다짐을 한 줄 쓰면, 다음 라운드 성적표 요약에서 다시 보여 줍니다."],
-   body:`<div class="cols2"><div class="secbox weakbox"><div class="seclab">이번 라운드에서 부족했던 점</div>${weak.length?`<ol class="secul">${weak.slice(0,5).map(x=>`<li>${x}</li>`).join("")}</ol>`:"<p>눈에 띄게 부족한 점은 없었습니다.</p>"}</div>
-   <div class="secbox goodbox"><div class="seclab">잘한 점</div>${good.length?`<ol class="secul">${good.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ol>`:"<p>이번 라운드에는 크게 두드러진 강점이 보이지 않았습니다.</p>"}</div></div>
+   how:["아래 목록은 앞의 탭에서 본 결정·계기판·리더·모듈·습관 기록에서 자동으로 뽑았습니다.","주안점은 다음 라운드에 실제로 만날 장면과 이어 두었습니다. 그 장면이 오면 이 페이지를 떠올리세요.","마지막에 주안점 하나를 다짐으로 고르면, 다음 라운드 성적표 요약에서 다시 보여 줍니다."],
+   body:`<details class="secbox"><summary>부족했던 점과 잘한 점 전체 목록</summary><div class="cols2"><div class="secbox weakbox"><div class="seclab">이번 라운드에서 부족했던 점</div>${weak.length?`<ol class="secul">${weak.slice(0,5).map(x=>`<li>${x}</li>`).join("")}</ol>`:"<p>눈에 띄게 부족한 점은 없었습니다.</p>"}</div>
+   <div class="secbox goodbox"><div class="seclab">잘한 점</div>${good.length?`<ol class="secul">${good.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ol>`:"<p>이번 라운드에는 크게 두드러진 강점이 보이지 않았습니다.</p>"}</div></div></details>
    <div class="secbox focusbox"><div class="seclab">다음 라운드 주안점</div><ol class="secul">${focus.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ol></div>
    ${(window.NEXT_PREVIEW||{})[r]?`<div class="secbox"><div class="seclab">다음 라운드에 기다리는 일</div><p>${NEXT_PREVIEW[r]}</p></div>`:""}
-   <label class="label" for="focusw" style="margin-top:14px;display:block">나의 다음 라운드 다짐 (한두 문장)</label><textarea id="focusw" placeholder="예: 다음 배분에서는 업무량 70 이상인 모듈을 먼저 확인하고, 줄인 이유를 리더들에게 직접 설명하겠다.">${String(fv).replace(/</g,"&lt;")}</textarea>`,
+   <p style="margin-top:14px"><b>나의 다음 라운드 다짐</b> <span class="note">위 주안점 가운데 하나를 고르세요. 다음 라운드 성적표 요약에서 다시 보여 줍니다.</span></p><div class="opts" role="group" aria-label="나의 다음 라운드 다짐">${focus.slice(0,4).map((x,i)=>{const t=String(x).replace(/<[^>]+>/g,"");return `<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${fv===t}" ${A(()=>{G.written=G.written||{};G.written["focus"+r]=t;save();draw();})}><span class="k">${i+1}</span><span>${x}</span></button>`;}).join("")}</div>`,
    interp:[],q:"다음 라운드에서 같은 상황이 오면, 이번과 무엇을 다르게 하겠습니까? 그 행동을 팀원이 알아챈다면 어떤 모습일까요?"});};
- const keepFocus=()=>{const f=$("focusw");if(f){G.written=G.written||{};G.written["focus"+r]=f.value.trim().slice(0,400);}};
+ const keepFocus=()=>{}; /* 2026-11-29: 다짐은 주안점 중에서 고른다(입력칸 없음) */
+ /* ---- 2026-11-29 성적표 개편: 예전 탭 6개(O)를 새 탭 4개로 묶는다. 판정·점수 기록은 그대로 쓴다 ---- */
+ const O=T.slice();
+ const jumpCard=id=>A(()=>{tab=1;draw();setTimeout(()=>{const el=document.getElementById("dc-"+id);if(el){el.open=true;el.scrollIntoView({block:"start"});}},40);});
+ T[0]=()=>{
+  const myT=c=>{const o=(c.opts||[]).find(x=>x.k===c.mine);if(!o)return "";const t=strip(o.t).replace(/["“”]/g,"");return t.length>34?t.slice(0,34).replace(/\s+\S*$/,"")+"…":t;};
+  const bestT=c=>{const o=(c.opts||[]).find(x=>(c.best||[]).includes(x.k));if(!o)return "";const t=strip(o.t).replace(/["“”]/g,"");return t.length>34?t.slice(0,34).replace(/\s+\S*$/,"")+"…":t;};
+  const item=c=>`<button class="hl-item" ${jumpCard(c.id)}><b>${cName(c)}</b>${myT(c)?`<small>내 선택 · ${myT(c)}</small>`:""}${c.match===false&&bestT(c)?`<small class="hl-why">좋은 리더라면 · ${bestT(c)}</small>`:""}<span class="hl-chips">${impChips(c,3)||'<span class="hl-chip">기록된 점수 변화 없음</span>'}${vioSet.has(c)?'<span class="hl-chip bad">선을 넘은 결정</span>':""}</span></button>`;
+  const months=[];cardsMine.forEach(c=>{const m=c.sc&&c.sc.month;let g=months[months.length-1];if(!g||g.m!==m){g={m,cs:[]};months.push(g);}g.cs.push(c);});
+  const dot=c=>`<button class="tl-dot ${c.match===true?"g":c.match===false?"b":"n"}${vioSet.has(c)?" v":""}" title="${cName(c).replace(/"/g,"&quot;")}" aria-label="${cName(c).replace(/"/g,"&quot;")} · ${c.match===true?"잘한 결정":c.match===false?"아쉬운 결정":"판정 없음"}" ${jumpCard(c.id)}></button>`;
+  const bars=o=>{if(!o||!o.dv)return "";const rows=causes(o.k,o.dv).slice(0,4);if(!rows.length)return "";const mx=Math.max(...rows.map(x=>Math.abs(x[1])),1);
+   return `<div class="drv"><div class="drv-h">${o.l} <b>${was(o.k)} → ${now(o.k)}</b> <span style="color:${col(o.dv)}">${sg(o.dv)}</span></div>${rows.map(x=>`<div class="drv-r"><span class="drv-l">${x[0]}</span><span class="drv-b"><i class="${x[1]<0?"neg":"pos"}" style="width:${Math.round(Math.abs(x[1])/mx*50)}%"></i></span><b style="color:${col(x[1])}">${sg(x[1])}</b></div>`).join("")}</div>`;};
+  const L=window.violationsOf?violationsOf(r):[];
+  const oldSum=O[0]();const ri=oldSum.indexOf('<details class="secbox sumrest">');
+  const rest=ri>=0?oldSum.slice(ri).replace("나머지 요약 펼치기 · ","더 보기 · ").replace('<span class="seclab">① 결정 돌아보기</span>','<span class="seclab">결정</span>').replace('<span class="seclab">② 팀에 남은 것</span>','<span class="seclab">팀과 점수</span>').replace('<span class="seclab">③ 판단 · ④ 습관</span>','<span class="seclab">습관과 다짐</span>'):"";
+  return `${L.length?`<div class="happen alertbox"><span class="label">넘어서는 안 되는 선을 넘은 결정 ${L.length}건</span>${L.map(x=>`<div class="lg-item">· ${x.text}</div>`).join("")}</div>`:""}
+  <div class="hl-top"><b>결정 ${cardsMine.length}개</b> 중 잘한 결정 <b style="color:var(--good)">${matchN}</b> · 아쉬운 결정 <b style="color:var(--bad)">${judged.length-matchN}</b> · 판정 없음 ${cardsMine.length-judged.length}</div>
+  <div class="tl" role="group" aria-label="이번 라운드 결정 흐름">${months.map(g=>`<span class="tl-m">${g.m?g.m+"월":""}</span>${g.cs.map(dot).join("")}`).join("")}</div>
+  <p class="note tl-leg"><i class="tl-dot g"></i> 잘한 결정 <i class="tl-dot b"></i> 아쉬운 결정 <i class="tl-dot n"></i> 판정 없음${vioSet.size?' <i class="tl-dot b v"></i> 선을 넘은 결정':""} · 점을 누르면 그 결정이 열립니다</p>
+  <div class="hl2"><div class="hl-box good"><div class="hl-h">잘한 결정${goodTop.length?` ${goodTop.length}`:""}</div>${goodTop.length?goodTop.map(item).join(""):'<p class="note">이번 라운드에는 여기에 올릴 결정이 없었습니다.</p>'}</div>
+  <div class="hl-box bad"><div class="hl-h">아쉬운 결정${badTop.length?` ${badTop.length}`:""}</div>${badTop.length?badTop.map(item).join(""):'<p class="note">이번 라운드에는 여기에 올릴 결정이 없었습니다.</p>'}</div></div>
+  <p class="note">잘한 결정과 아쉬운 결정은 정답이 아니라 이 과정이 보는 방향입니다. 그 길을 고른 이유를 설명할 수 있으면 충분합니다.</p>
+  ${dn.dv<0||up.dv>0?`<div class="label" style="margin-top:14px">점수를 움직인 결정</div><div class="drv2">${dn.dv<0?bars(dn):""}${up.dv>0?bars(up):""}</div>`:""}
+  ${prevFocus?`<div class="secbox"><div class="seclab">지난 라운드에 내가 고른 다짐</div><p>${String(prevFocus).replace(/</g,"&lt;")}</p></div>`:""}
+  <div class="btns" style="margin-top:14px"><button class="btn" ${goN(1)}>결정 하나씩 자세히</button><button class="btn" ${goN(2)}>팀과 점수 전체</button><button class="btn" ${goN(3)}>습관과 다짐 고르기</button></div>
+  ${rest}`;};
+ T[1]=()=>`${O[1]()}<details class="secbox bigfold"><summary>판단의 질 · 기준과 근거가 맞았는가</summary>${O[3]()}</details>`;
+ T[2]=()=>O[2]();
+ T[3]=()=>`${O[5]()}<details class="secbox bigfold"><summary>습관 네 축 자세히 · 리더 행동과 실무자 습관</summary>${O[4]()}</details>`;
+ T.length=4;
  const draw=()=>{paint("");
   const last=tab===TABS.length-1;
   shell(`<div class="pane"><div class="eyebrow">Round ${r} 성적표 · ${RT[0]}</div><h2>${s.title}</h2>
@@ -799,7 +853,7 @@ SCENES.roundEnd=function(s){
   <h3 class="sch">${TABS[tab]}</h3>
   <div class="sccontent">${T[tab]()}</div>
   <div class="foot">${tab>0?`<button class="btn" ${A(()=>{keepFocus();tab--;draw();window.scrollTo(0,0);})}>← ${TABS[tab-1]}</button>`:"<span></span>"}${last?`<button class="btn main" ${A(()=>{keepFocus();save();next();})}>${r<3?(G.selfStudy?"라운드 마치기 →":"다음: 결과 보내기 →"):"결산으로"}</button>`:`<button class="btn main" ${A(()=>{keepFocus();tab++;draw();window.scrollTo(0,0);})}>다음: ${TABS[tab+1]} →</button>`}</div></div>`);
-  const f=$("focusw");if(f)f.oninput=()=>keepFocus();
+
  };
  draw();
 };
@@ -1109,6 +1163,32 @@ window.rcExplain=function(r){return `<div class="prose" style="font-size:14.5px"
 
 if(!document.getElementById("sc2-css")){const st=document.createElement("style");st.id="sc2-css";st.textContent=`
 .sctabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;position:sticky;top:0;z-index:2;background:var(--bg,var(--panel));padding:6px 0}
+.hl-top{font-size:15px;margin:4px 0 10px}
+.tl{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:6px 0 4px}
+.tl-m{font-size:12px;color:var(--muted);margin-left:8px}.tl-m:first-child{margin-left:0}
+.tl-dot{display:inline-block;width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--line);vertical-align:-4px}
+.tl-dot.g{background:var(--good)}.tl-dot.b{background:var(--bad)}.tl-dot.n{background:color-mix(in srgb,var(--muted) 45%,transparent)}
+.tl-dot.v{outline:2px solid var(--ink);outline-offset:2px}
+.tl-leg i.tl-dot{width:12px;height:12px;vertical-align:-1px;cursor:default;margin-left:6px}
+.hl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0 8px}
+.hl-box{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);display:grid;gap:8px;align-content:start}
+.hl-box.good{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}.hl-box.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.hl-h{font-weight:700;font-size:14px}.hl-box.good .hl-h{color:var(--good)}.hl-box.bad .hl-h{color:var(--bad)}
+.hl-item{font:inherit;text-align:left;border:0;background:transparent;color:var(--ink);padding:6px 8px;border-radius:10px;display:grid;gap:3px;cursor:pointer}
+.hl-item small.hl-why{color:var(--ink)}
+.hl-item:hover{background:var(--sunk)}.hl-item small{color:var(--muted);font-size:13px}
+.hl-chips,.dimp{display:flex;flex-wrap:wrap;gap:5px}
+.hl-chip{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.hl-chip.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}.hl-chip.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.drv2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:6px}
+.drv{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel);display:grid;gap:5px;align-content:start}
+.drv-h{font-size:14px;margin-bottom:2px}
+.drv-r{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px}
+.drv-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drv-b{position:relative;height:12px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.drv-b i{position:absolute;top:0;height:12px;border-radius:3px}.drv-b i.neg{right:50%;background:var(--bad)}.drv-b i.pos{left:50%;background:var(--good)}
+.sechelp>summary,.bigfold>summary{cursor:pointer;font-weight:600}.sechelp{font-size:13.5px}.bigfold{margin-top:16px}
+.dimp{margin-left:auto}
 .sctab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
 .sctab[aria-selected="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
 .secbox{background:var(--tile);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:14.5px;line-height:1.65}
@@ -1133,7 +1213,7 @@ if(!document.getElementById("sc2-css")){const st=document.createElement("style")
 @media (max-width:560px){.hlr{grid-template-columns:1fr}}`;document.head.appendChild(st);}
 /* 성적표 · 결정 돌아보기용 코칭 노트 (2026-11-20). sit 상황, pt 쟁점, ld 좋은 리더라면, best 리더 행동에 가까운 선택 */
 window.COACH={
- "1-3":{sit:"올해 정말 풀어야 할 핵심 과제 세 가지를 고르고, 고른 근거를 썼습니다.",pt:"급한 일과 팀의 1년을 좌우할 일은 다릅니다.",ld:"좋은 리더라면 당장 시끄러운 일보다 팀의 1년을 좌우할 구조적인 문제를 고릅니다. 근거에는 어떤 기준으로 골랐는지, 누구의 어떤 사정을 고려했는지, 언제까지 무엇을 할지를 담습니다.",best:[]},
+ "1-3":{sit:"올해 정말 풀어야 할 핵심 과제 세 가지와 그 근거를 골랐습니다.",pt:"급한 일과 팀의 1년을 좌우할 일은 다릅니다.",ld:"좋은 리더라면 당장 시끄러운 일보다 팀의 1년을 좌우할 구조적인 문제를 고릅니다. 근거에는 어떤 기준으로 골랐는지, 누구의 어떤 사정을 고려했는지, 언제까지 무엇을 할지를 담습니다.",best:[]},
  "1-5":{sit:"첫 주간 회의. AI 도구를 두고 서하준과 문지원이 부딪치고, 시니어 강태식은 말이 없습니다.",pt:"회의 방식이 누가 말하고 누가 침묵할지를 정합니다.",ld:"좋은 리더라면 회의를 보고하는 자리가 아니라 쟁점을 다루는 자리로 바꿉니다. 안건을 미리 공유해 준비할 시간을 주거나(B), 말이 적은 사람을 따로 만나 듣습니다(C). 익숙한 보고 방식(A)은 편하지만 쟁점을 회의 밖으로 밀어냅니다.",best:["B","C"]},
  "1-4":{sit:"엘리베이터 앞. 입사 2년 선배 강태식이 \"생산은 내가 알아서 할게\"라고 선을 긋습니다.",pt:"선배를 존중하는 것과 생산 모듈에서 손을 떼는 것은 다릅니다.",ld:"세 선택지 모두 리더 행동의 한 면입니다. A는 맡기기, B는 관계를 여는 설명, C는 모듈 간 형평입니다. 좋은 리더라면 선배의 전문성을 인정하면서도 팀장으로서 봐야 할 것은 보는 관계를 만듭니다. 관계 초기에는 배우겠다며 정기적으로 만나는 B가 관계와 정보를 함께 얻기 쉽습니다. A는 편하지만 생산 소식이 끊기고, C는 원칙은 맞지만 첫 주부터 정면으로 부딪칩니다. 그래서 이 장면은 맞고 틀림을 판정하지 않습니다.",best:[]},
  "3-1":{sit:"인사팀 양식의 '등급 기여 기준' 칸을 채우고, 그 기준을 어디까지 알릴지 정합니다. 전임 팀장은 '종합 판단'이라고만 적었습니다.",pt:"기준이 공개되지 않으면 팀원은 무엇을 해야 인정받는지 모릅니다.",ld:"좋은 리더라면 드러나지 않는 기여까지 넣은 기준을 팀 전체에 공개합니다(A). 점수를 따지는 문의가 늘어나는 비용은 생기지만, '종합 판단'만 적던 시절의 불신을 끊는 첫걸음입니다. 리더에게만 알리면(C) 구성원은 기준을 모른 채 1년을 보냅니다.",best:["A"]},
@@ -1375,7 +1455,7 @@ window.VIOLATION_FLAGS=[
     ${hasFx?`<p style="margin-top:10px"><span class="seclab">움직인 값</span><br><span class="chips">${h.chips({d:e.d,tr:e.tr,wl:e.wl})}</span></p>`:E.legacy?"":`<p class="note" style="margin-top:10px">이 처리로 점수·신뢰·업무량이 움직이지 않았습니다.</p>`}
    </div></details>`;};
   const st=E.settle.map(x=>`<p class="note">${esc(x.txt)} <span class="chips">${h.chips({d:x.d,tr:x.tr,wl:x.wl})}</span></p>`).join("");
-  return `<details class="dcard ibsec" id="ibsec"${S.P?" open":""}><summary><span class="dt">받은편지함</span><span class="note">참고 결정</span><span class="dm">메시지 ${items.length}건 · ${ibCountText(cnt)}</span><span class="pill">같음 ${S.L} · 다름 ${S.P} · 판정 없음 ${S.N}</span></summary><div class="dbody">
+  return `<details class="dcard ibsec" id="ibsec"><summary><span class="dt">받은편지함</span><span class="note">참고 결정</span><span class="dm">메시지 ${items.length}건 · ${ibCountText(cnt)}</span><span class="pill">같음 ${S.L} · 다름 ${S.P} · 판정 없음 ${S.N}</span></summary><div class="dbody">
    <p class="note">받은편지함의 처리는 '핵심 결정' 집계에 넣지 않는 <b>참고 결정</b>입니다. 위임은 받는 사람이 이 일과 맞는지를 먼저 봅니다. 그다음은 습관 기록을 따르고(리더 행동이면 같음, 실무자 습관이면 다름), 습관 기록이 없는 처리는 메일마다 정한 기준을 따릅니다. 모두 없으면 판정하지 않습니다.</p>
    ${E.legacy?`<p class="note">이전 버전에서 저장된 진행이라 처리 분류만 남아 있습니다. 내가 고른 문구, 일어난 일, 움직인 값은 이번 라운드부터 다시 기록됩니다.</p>`:""}
    <p><span class="seclab">받은편지함 전체로 움직인 값</span><br><span class="chips">${h.chips(h.inboxAct)}</span></p>${st}

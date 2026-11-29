@@ -205,25 +205,48 @@ const SENT={
   b:[["운영비를 지키고 신규 2건으로 매출을 늘렸습니다. 인력이 빠듯해 9월 야간 계획은 다음 주까지 보고드리겠습니다.",3],["운영비를 지키고 신규 2건으로 매출을 늘렸습니다. 인력이 빠듯한 것은 사실이지만 팀이 잘 해낼 것으로 봅니다.",2],["헬씨푸드와 하반기 계약을 좋은 조건으로 정리했습니다. 매출과 관계를 모두 지켰고, 차질 없이 잘 진행하겠습니다.",1]],
   t:[["신규 과제 2건을 받는 대신 운영비를 지켰습니다. 무엇을 내려놓을지 이번 주 리더 회의에서 정해 알리겠습니다.",3],["운영비를 지키는 대신 신규 과제 2건을 받았습니다. 일이 늘어나는 만큼 부담이 커진다는 것도 잘 알고 있습니다.",2],["하반기 계약이 정해졌습니다. 새로운 과제가 늘어 팀이 한 단계 더 성장할 기회입니다. 함께 잘 해 봅시다.",1]]}};
 if(SPEC["6-2"])SPEC["6-2"].targets.forEach(t=>{if(t.n==="사업부장")t.n="본부장";});
+/* 2026-11-29 병준님 요청: 직접 쓰기를 문장 조립으로 바꾼다. 세 칸(기준 · 상대의 질문에 대한 답 · 다음 행동)에서 하나씩 고르면 글이 된다.
+   점수는 예전과 같은 count()로 조립된 글을 본다. 답 칸과 다음 행동 칸의 문장은 서로의 점검 낱말이 섞이지 않게 썼다 */
+const COMP3={
+ measure:{f:{b:["실측은 매주 작업 로그를 표본으로 뽑아, 귀사 담당자와 저희 담당 리더가 함께 확인하는 방식으로 하겠습니다.","하반기에도 좋은 관계를 이어 가길 바랍니다."],c:["확인할 항목은 7월 둘째 주까지 정리해 먼저 보내 드리겠습니다.","확인할 항목이 정해지는 대로 보내 드리겠습니다.","궁금하신 점은 언제든 말씀해 주십시오."]},
+  b:{b:["계약서에 실측 결과로 단가를 다시 정하는 조항이 있어, 고객 불만이 나와도 해지가 아니라 재협상으로 이어집니다.","하반기도 큰 문제 없이 흘러갈 것으로 봅니다."],c:["다음 달 첫 결과가 나오면 바로 보고드리겠습니다.","결과가 나오는 대로 보고드리겠습니다.","필요하시면 언제든 말씀해 주십시오."]},
+  t:{b:["실측은 작업 로그에서 자동으로 뽑아, 팀원 여러분이 따로 적는 양식은 늘리지 않겠습니다.","하반기 계약은 상반기에 애써 준 덕분에 잘 정해졌습니다."],c:["측정 항목은 다음 주 금요일까지 정해 알리겠습니다.","측정 항목은 정해지는 대로 알리겠습니다.","하반기도 힘내 봅시다."]}},
+ cut:{f:{b:["우선 협상권은 귀사가 새 과제를 낼 때 저희가 먼저 제안할 기회를 받는다는 뜻이고, 귀사는 검증된 팀을 먼저 볼 수 있습니다.","앞으로도 오래 함께하길 바랍니다."],c:["첫 과제 후보는 8월 첫 주까지 정리해 보내 드리겠습니다.","첫 과제 후보가 정리되는 대로 보내 드리겠습니다.","궁금하신 점은 언제든 말씀해 주십시오."]},
+  b:{b:["5% 인하분은 모듈별 토큰 원가 절감과 우선 협상권으로 따낼 신규 수주로 메우겠습니다.","어려운 협상이었지만 관계를 지켰다는 데 의미가 있습니다."],c:["줄어든 이익을 채울 계획은 이번 달 안에 올리겠습니다.","줄어든 이익을 채울 계획은 정리되는 대로 올리겠습니다.","잘 챙기겠습니다."]},
+  t:{b:["운영비를 낮췄다고 팀원 인원을 줄이지 않습니다. 줄어든 돈은 토큰과 작업 방식에서 찾겠습니다.","쉽지 않은 협상이었지만 좋은 결과를 얻었습니다."],c:["다음 배분 기준은 이번 달 안에 먼저 알리겠습니다.","다음 배분 기준은 정해지는 대로 알리겠습니다.","하반기도 힘내 봅시다."]}},
+ more:{f:{b:["수요예측 등 신규 과제 2건은 8월에 착수해, 귀사 담당 부서와 시범 운영부터 시작하겠습니다.","하반기에는 더 많은 가치를 드리겠습니다."],c:["첫 결과물은 9월 둘째 주까지 보여 드리겠습니다.","첫 결과물이 나오는 대로 보여 드리겠습니다.","많이 기대해 주십시오."]},
+  b:{b:["지금 인력으로 2건을 하려면 모듈별 우선순위를 다시 정해 일부 개선 과제를 미루겠습니다.","팀이 잘 해낼 것으로 봅니다."],c:["미룰 일의 목록은 다음 주 금요일까지 보고드리겠습니다.","미룰 일의 목록은 정리되는 대로 보고드리겠습니다.","차질 없이 진행하겠습니다."]},
+  t:{b:["신규 과제 2건을 받는 대신, 팀원 업무에서 하지 않을 일을 먼저 정해 부담이 그대로 쌓이지 않게 하겠습니다.","새 과제는 팀이 한 단계 성장할 기회입니다."],c:["바뀌는 일의 목록은 이번 주 안에 정해 알리겠습니다.","바뀌는 일의 목록은 정해지는 대로 알리겠습니다.","함께 잘 해 봅시다."]}}};
+/* 12월 평가 결과 공지(팀 전체) 조립 문장. db·dc는 승인 도구 초안이 넣어 주는 문장이고, dc에는 지킬 수 없는 약속이 섞여 있다(12-6 drafts.t.trap) */
+window.COMPW={"12-6":{a:why=>[why?`올해 결과는 우리 팀이 공개한 「${why}」를 가장 무겁게 보고 정했습니다.`:null,"올해 결과는 여러 사정을 두루 살펴 정했습니다.","올해 결과는 한 해의 분위기를 보고 정했습니다."].filter(Boolean),
+ t:{b:["3월 합의서에 적은 기여와 한 해 동안 남긴 관찰 기록이 등급을 갈랐고, 내년에도 같은 방식으로 봅니다.","올 한 해 모두 정말 고생 많으셨습니다."],
+  c:["내년에 무엇을 볼지는 1월 둘째 주까지 먼저 공개하겠습니다.","내년에 무엇을 볼지는 정해지는 대로 알리겠습니다.","내년에도 함께 힘내 봅시다."],
+  db:"등급은 3월 합의서의 기준과 연중 기록으로 정했습니다.",dc:"내년에는 모든 분이 한 등급씩 오를 수 있게 하겠습니다. 기준은 1월 둘째 주까지 다시 공지하겠습니다."}}};
+const COMP_A=why=>[why?`이번 결정은 우리 팀이 공개한 기준인 「${why}」에 맞춰 내렸습니다.`:null,"이번 결정은 여러 사정을 두루 살펴 내렸습니다.","이번 결정은 상반기 상황을 보고 내렸습니다."].filter(Boolean);
 SCENES.write3=function(s){
  const spec=SPEC["6-2"],ct=G.f.ct_cut?"cut":G.f.ct_more?"more":"measure",T=spec.targets,list=principleList().concat(gradeList());
- let why=null,direct=null,text="",pick={};G.ord3=G.ord3||{};
- const d1=()=>{paint("");shell(`<div class="pane"><div class="eyebrow">세 개의 설명</div><h2>하반기 계약을 세 사람에게</h2><div class="prose"><p>6월 헬씨푸드 협상에서 정한 하반기 계약을, 3분기를 마무리하며 헬씨푸드 임원, 본부장, 팀 전체에게 다시 설명합니다. <b>한 사람에게는 직접 쓰고</b>, 나머지 둘에게는 준비된 문장 중에서 고릅니다.</p></div>${condLines(spec)}<p><b>이 결정의 근거를 고르세요.</b></p>${list.length?(()=>{/* 7단계 #26: 팀 운영 원칙과 등급 기준을 나눠 보여 준다 */const pl=principleList(),gl=gradeList().filter(x=>!pl.includes(x));let n=0;const btn=w=>`<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${why===w}" ${A(()=>{why=w;d1();})}><span class="k">${++n}</span><span>${w}</span></button>`;return `<div class="opts">${pl.length?`<p class="optgrp"><b>팀 운영 원칙</b> <span class="note">퓨쳐테크가 정한 원칙</span></p>${pl.map(btn).join("")}`:""}${gl.length?`<p class="optgrp"><b>등급 기준</b> <span class="note">3월에 공개한 평가 기준</span></p>${gl.map(btn).join("")}`:""}</div>`;})():'<div class="happen">공개한 기준이 없습니다. "팀장 판단"으로 기록됩니다.</div>'}
-  <p><b>누구에게 직접 쓸까요?</b></p><div class="btns">${T.map(t=>`<button class="btn ${direct===t.k?"main":""}" ${A(()=>{direct=t.k;d1();})}>${val(t.n)}</button>`).join("")}</div>
+ let why=null,direct=null,text="",pick={},cp={a:null,b:null,c:null},cord=null;G.ord3=G.ord3||{};
+ const compText=()=>{const t=direct&&COMP3[ct][direct];if(!t)return "";const A3=COMP_A(why);return [cp.a!=null?A3[cp.a]:null,cp.b!=null?t.b[cp.b]:null,cp.c!=null?t.c[cp.c]:null].filter(Boolean).join(" ");};
+ const d1=()=>{paint("");shell(`<div class="pane"><div class="eyebrow">세 개의 설명</div><h2>하반기 계약을 세 사람에게</h2><div class="prose"><p>6월 헬씨푸드 협상에서 정한 하반기 계약을, 3분기를 마무리하며 헬씨푸드 임원, 본부장, 팀 전체에게 다시 설명합니다. <b>한 사람에게는 문장을 칸마다 골라 직접 맞추고</b>, 나머지 둘에게는 준비된 문장 중에서 고릅니다.</p></div>${condLines(spec)}<p><b>이 결정의 근거를 고르세요.</b></p>${list.length?(()=>{/* 7단계 #26: 팀 운영 원칙과 등급 기준을 나눠 보여 준다 */const pl=principleList(),gl=gradeList().filter(x=>!pl.includes(x));let n=0;const btn=w=>`<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${why===w}" ${A(()=>{why=w;d1();})}><span class="k">${++n}</span><span>${w}</span></button>`;return `<div class="opts">${pl.length?`<p class="optgrp"><b>팀 운영 원칙</b> <span class="note">퓨쳐테크가 정한 원칙</span></p>${pl.map(btn).join("")}`:""}${gl.length?`<p class="optgrp"><b>등급 기준</b> <span class="note">3월에 공개한 평가 기준</span></p>${gl.map(btn).join("")}`:""}</div>`;})():'<div class="happen">공개한 기준이 없습니다. "팀장 판단"으로 기록됩니다.</div>'}
+  <p><b>누구에게 보낼 글을 직접 맞출까요?</b></p><div class="btns">${T.map(t=>`<button class="btn ${direct===t.k?"main":""}" ${A(()=>{if(direct!==t.k){cp={a:null,b:null,c:null};cord=null;}direct=t.k;d1();})}>${val(t.n)}</button>`).join("")}</div>
   <div class="foot"><span></span><button class="btn main" ${(why||!list.length)&&direct?"":"disabled"} ${A(d2)}>다음</button></div></div>`);};
  const d2=()=>{paint("");const t=T.find(x=>x.k===direct);
-  shell(`<div class="pane"><div class="eyebrow">직접 쓰기 · ${val(t.n)} · ${t.form}</div><h2>"${val(t.q)}"</h2><p class="note">3~5문장. 기준, 상대의 궁금증, 다음 행동(날짜나 기한)이 들어가면 좋습니다.</p><textarea id="w3" style="min-height:140px">${text}</textarea>
-  ${T.filter(x=>x.k!==direct).map(x=>{const o=(G.ord3[x.k]=G.ord3[x.k]||[0,1,2].sort(()=>Math.random()-.5));return `<p style="margin-top:14px"><b>${val(x.n)}</b> · <span class="note">${x.form} · "${val(x.q)}"</span></p><div class="opts">${o.map((i,j)=>{const sn=SENT[ct][x.k][i];return `<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${pick[x.k]===i}" ${A(()=>{text=$("w3").value;pick[x.k]=i;d2();})}><span class="k">${"ABC"[j]}</span><span>${sn[0]}</span></button>`;}).join("")}</div>`;}).join("")}
-  <div class="foot"><button class="btn" ${A(()=>{text=$("w3").value;d1();})}>← 근거</button><button class="btn main" id="w3go" ${A(fin)}>보낸다</button></div></div>`);
-  const up=()=>{const ok=readable($("w3").value,20).ok&&T.filter(x=>x.k!==direct).every(x=>pick[x.k]!=null);$("w3go").disabled=!ok;};$("w3").oninput=e=>{text=e.target.value;up();};up();};
+  shell(`<div class="pane"><div class="eyebrow">직접 맞추기 · ${val(t.n)} · ${t.form}</div><h2>"${val(t.q)}"</h2><p class="note">세 칸에서 한 문장씩 고르면 글이 됩니다. 정답은 없습니다. 받는 사람이 무엇을 궁금해하는지 떠올리며 고르세요.</p>
+  ${(()=>{const C=COMP3[ct][t.k],A3=COMP_A(why);cord=cord||{a:A3.map((_,i)=>i).sort(()=>Math.random()-.5),b:[0,1].sort(()=>Math.random()-.5),c:[0,1,2].sort(()=>Math.random()-.5)};if(cord.a.length!==A3.length){cord.a=A3.map((_,i)=>i).sort(()=>Math.random()-.5);cp.a=null;}
+   const grp=(k,lab,arr)=>`<p style="margin-top:10px"><b>${lab}</b></p><div class="opts" role="group" aria-label="${lab}">${cord[k].filter(i=>i<arr.length).map((i,j)=>`<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${cp[k]===i}" ${A(()=>{cp[k]=i;d2();})}><span class="k">${j+1}</span><span>${arr[i]}</span></button>`).join("")}</div>`;
+   return grp("a","① 무엇을 기준으로 정했나",A3)+grp("b","② 이 사람의 질문에",C.b)+grp("c","③ 다음은",C.c);})()}
+  <div class="happen" style="margin-top:10px"><span class="label">보낼 글</span>${compText()||'<span class="note">세 칸을 고르면 여기에 글이 만들어집니다.</span>'}</div>
+  ${T.filter(x=>x.k!==direct).map(x=>{const o=(G.ord3[x.k]=G.ord3[x.k]||[0,1,2].sort(()=>Math.random()-.5));return `<p style="margin-top:14px"><b>${val(x.n)}</b> · <span class="note">${x.form} · "${val(x.q)}"</span></p><div class="opts">${o.map((i,j)=>{const sn=SENT[ct][x.k][i];return `<button class="opt" style="grid-template-columns:24px minmax(0,1fr)" aria-pressed="${pick[x.k]===i}" ${A(()=>{pick[x.k]=i;d2();})}><span class="k">${"ABC"[j]}</span><span>${sn[0]}</span></button>`;}).join("")}</div>`;}).join("")}
+  <div class="foot"><button class="btn" ${A(d1)}>← 근거</button><button class="btn main" id="w3go" ${A(fin)}>보낸다</button></div></div>`);
+  const up=()=>{const ok=cp.a!=null&&cp.b!=null&&cp.c!=null&&T.filter(x=>x.k!==direct).every(x=>pick[x.k]!=null);$("w3go").disabled=!ok;};up();};
  const count=(t,txt)=>{let n=0;/* C-6: 공개한 기준 이름, 날짜·기한 표현일 때만 */if((typeof wrNames==="function"?wrNames(why):[why]).some(w=>w&&txt.includes(w)))n++;if((val(t.ans)||[]).concat(t.words||[]).some(w=>txt.includes(w)))n++;if(typeof wrDue==="function"?wrDue(txt):/\d+\s*(월|일)|까지|다음\s*(주|달|회의|미팅)|이번\s*(주|달)/.test(txt))n++;return n;};
- const fin=()=>{text=$("w3").value.trim();const live={};let sum=0;const out=[];
+ const fin=()=>{text=compText();const live={};let sum=0;const out=[];
   if(why){const fit=(val(spec.fit)||[]).includes(why);G.cons.push({scene:"6-2",choice:ct,why,fit});}
-  T.forEach(t=>{const n=t.k===direct?count(t,text):SENT[ct][t.k][pick[t.k]][1];sum+=n;const rp=t.reply[n>=3?0:n===2?1:2];applyFx(rp[1],{live});out.push([val(t.n),t.k===direct?"직접 씀":"고른 문장",rp[0]]);});
+  T.forEach(t=>{const n=t.k===direct?count(t,text):SENT[ct][t.k][pick[t.k]][1];sum+=n;const rp=t.reply[n>=3?0:n===2?1:2];applyFx(rp[1],{live});out.push([val(t.n),t.k===direct?"직접 맞춘 글":"고른 글",rp[0]]);});
   if(sum>=6)applySig("④L",1,"6-2","세 개의 설명");
-  G.written.three={근거:why||"팀장 판단",직접:{대상:val(T.find(x=>x.k===direct).n),글:text},고른문장:Object.fromEntries(T.filter(x=>x.k!==direct).map(x=>[val(x.n),SENT[ct][x.k][pick[x.k]][0]]))};
+  G.written.three={근거:why||"팀장 판단",직접:{대상:val(T.find(x=>x.k===direct).n),글:text,조립:[cp.a,cp.b,cp.c]},고른문장:Object.fromEntries(T.filter(x=>x.k!==direct).map(x=>[val(x.n),SENT[ct][x.k][pick[x.k]][0]]))};
   record("6-2",direct+":"+Object.values(pick).join(""));
-  paint("");shell(`<div class="pane"><div class="eyebrow">일어난 일</div><h2>세 사람이 받았습니다</h2>${out.map(o=>`<div class="happen"><span class="label">${o[0]} · ${o[1]}</span>${o[2]}</div>`).join("")}<p class="note">직접 쓴 글은 사람 채점으로 넘어갑니다.</p><div class="foot"><span></span><button class="btn main" ${A(next)}>다음</button></div></div>`,live);};
+  paint("");shell(`<div class="pane"><div class="eyebrow">일어난 일</div><h2>세 사람이 받았습니다</h2>${out.map(o=>`<div class="happen"><span class="label">${o[0]} · ${o[1]}</span>${o[2]}</div>`).join("")}<p class="note">직접 맞춘 글은 Round 2 성적표에서 세 요소(기준, 상대의 맥락, 다음 행동과 기한)로 다시 봅니다.</p><div class="foot"><span></span><button class="btn main" ${A(next)}>다음</button></div></div>`,live);};
  d1();};
 
 /* ===================== 인생극장 (02-5 D) ===================== */
@@ -343,8 +366,8 @@ function cinemaR1(){
   /* 피드백 2단계: 숫자 비교와 판정(선 위반, 좋은 리더의 선택)이 서로 반대로 읽히지 않게 한 줄로 이어 준다 */
   const cand=cands.find(x=>x.scene===pick.scene);const mineBest=!!(cand&&(cand.opts.find(o=>o.k===pick.choice)||{}).best);
   const verdictOf=(viol,mw,aw)=>viol?(mw>aw?"숫자로는 내 길이 나아 보입니다. 그래도 이 선택은 넘어서는 안 되는 선을 넘었습니다. 선 위반은 계기판 숫자와 관계없이 기준 미달로 판정되고, 성적표의 '가장 큰 후회'로 남습니다.":"이 선택은 넘어서는 안 되는 선을 넘었습니다. 선 위반은 계기판 숫자와 관계없이 기준 미달로 판정되고, 성적표의 '가장 큰 후회'로 남습니다.")
-   :(!mineBest&&mw>aw)?"숫자로는 내 길이 나아 보입니다. 그래도 좋은 리더의 선택은 다른 쪽입니다. 숫자에 바로 드러나지 않는 신뢰와 절차의 몫을 ① 결정 돌아보기에서 확인해 보세요."
-   :(mineBest&&aw>mw)?"숫자로는 다른 길이 나아 보입니다. 그래도 내 선택은 좋은 리더의 선택과 같습니다. 이 선택이 치른 대가는 ① 결정 돌아보기에서 확인해 보세요.":"";
+   :(!mineBest&&mw>aw)?"숫자로는 내 길이 나아 보입니다. 그래도 좋은 리더의 선택은 다른 쪽입니다. 숫자에 바로 드러나지 않는 신뢰와 절차의 몫을 성적표 '결정' 탭에서 확인해 보세요."
+   :(mineBest&&aw>mw)?"숫자로는 다른 길이 나아 보입니다. 그래도 내 선택은 좋은 리더의 선택과 같습니다. 이 선택이 치른 대가는 성적표 '결정' 탭에서 확인해 보세요.":"";
   if(pick.scene==="3-1-2"&&kpi)return Object.assign({},kpi,{why:pick.reason,pick,verdict:verdictOf(false,kpi.mw,kpi.aw)});
   const c=cands.find(x=>x.scene===pick.scene);if(!c||!pick.alt||!base)return kpi?Object.assign({},kpi,{why:"선정 이유: 비교할 결정 기록이 부족해 KPI 공개 범위를 보여 줍니다."}):null;
   const mo=c.opts.find(o=>o.k===c.choice),ao=c.opts.find(o=>o.k===pick.alt);if(!mo||!mo.m||!ao||!ao.m)return kpi;
@@ -455,16 +478,16 @@ function evalRubricR1(txt){
 window.v3RubricN=function(r){const W=G.written||{},out=[];const p=t=>{const x=evalRubric3(t,r);if(x)out.push(x.n);};
  if(r===1&&Array.isArray(W.tasks)&&W.tasks.length){const x=evalRubricR1(W.tasks.map(x=>x.근거||"").join(" "));if(x)out.push(x.n);}
  if(r===2){if(W.notice&&W.notice.글)p(W.notice.글);if(W.three&&W.three.직접&&W.three.직접.글)p(W.three.직접.글);}
- if(r===3&&W["12-6"]){const w=W["12-6"];p(typeof w==="string"?w:(w.team||w.글||JSON.stringify(w)));}
+ if(r===3&&W["12-6"]){const w=W["12-6"];p(typeof w==="string"?w:(w.team||(w.글&&typeof w.글==="object"?Object.values(w.글).join(" "):w.글)||JSON.stringify(w)));}
  return out.length?out:undefined;};
 /* 진행자 집계 점검(2026-11-28) B7: 글마다 자리를 고정한 자동 점검 점수. 쓰지 않은 글은 null.
    R1 [핵심 과제 근거] · R2 [배분 공지문, 세 개의 설명(직접 쓴 글)] · R3 [평가 결과 공지]. rb는 이전 집계와 맞추려고 그대로 둔다 */
 window.v3RubricW=function(r){const W=G.written||{};const n=t=>{if(!t)return null;const x=evalRubric3(t,r);return x?x.n:null;};
  if(r===1)return [Array.isArray(W.tasks)&&W.tasks.length?(()=>{const x=evalRubricR1(W.tasks.map(x=>x.근거||"").join(" "));return x?x.n:null;})():null];
  if(r===2)return [W.notice&&W.notice.방식!=="none"?n(W.notice.글):null,n(W.three&&W.three.직접&&W.three.직접.글)];
- const w=W["12-6"];return [w?n(typeof w==="string"?w:(w.team||w.글||JSON.stringify(w))):null];};
+ const w=W["12-6"];return [w?n(typeof w==="string"?w:(w.team||(w.글&&typeof w.글==="object"?Object.values(w.글).join(" "):w.글)||JSON.stringify(w))):null];};
 /* D2: 학습 목표 6개 자동 참고 판정(1 충족 · 0 미충족 · null 아직 해당 장면 전). 결산 상세 '학습 목표'와 같은 근거를 쓴다.
-   서술형이 걸린 목표(①③⑤)는 강사 채점으로 확정한다 */
+   ①③⑤는 2026-11-29부터 학습자가 고른 문장의 세 요소로 판정한다(주관식 작성 없음) */
 window.v3LearnObj=function(){const W=G.written||{};const R1=window.v3RubricW?v3RubricW(1)[0]:null;
  const vio=window.violationsAll?violationsAll().length:0;const pct=typeof consPct==="function"?consPct():null;
  const th=W.three&&W.three.직접&&W.three.직접.글?evalRubric3(W.three.직접.글,2):null,w12=G.wrote&&G.wrote["12-6"];
@@ -482,14 +505,14 @@ window.v3RubricHtml=function(r){
  }
  if(r===2&&G.written){
   if(G.written.notice&&G.written.notice.글){const rb=evalRubric3(G.written.notice.글,2);if(rb)items.push(["4월 여력 배분 공지",rb.badge]);}
-  if(G.written.three&&G.written.three.직접&&G.written.three.직접.글){const rb=evalRubric3(G.written.three.직접.글);if(rb)items.push(["9월 계약 설명 ("+G.written.three.직접.대상+" 직접 작성)",rb.badge]);}
+  if(G.written.three&&G.written.three.직접&&G.written.three.직접.글){const rb=evalRubric3(G.written.three.직접.글);if(rb)items.push(["9월 계약 설명 ("+G.written.three.직접.대상+"에게 직접 맞춘 글)",rb.badge]);}
  }
  if(r===3&&G.written&&G.written["12-6"]){
-  const w=G.written["12-6"];const txt=typeof w==="string"?w:(w.team||w.글||JSON.stringify(w));
+  const w=G.written["12-6"];const txt=typeof w==="string"?w:(w.team||(w.글&&typeof w.글==="object"?Object.values(w.글).join(" "):w.글)||JSON.stringify(w));
   const rb=evalRubric3(txt);if(rb)items.push(["12월 평가 결과 공지",rb.badge]);
  }
- if(!items.length)return `<p class="note">이번 라운드에 작성한 서술형 답안이 없습니다.</p>`;
- return `<div class="rubric-box"><span class="label">서술형 답안 미리 보기 · 최종 점수는 강사가 채점</span><p class="note" style="margin:4px 0 6px">${r===1?"1월 핵심 과제 근거는 입력 안내와 같은 세 요소로 점검했습니다. ① 메모에서 본 숫자나 사실 ② 누가, 무엇이 ③ 어떻게 흔들리는지.":"이번 라운드에 직접 쓴 글을 세 가지 요소로 점검했습니다. ① 기준·원칙을 밝혔나 ② 상대의 맥락을 반영했나 ③ 다음 행동과 기한을 적었나."} ○ 있음 · ✕ 없음. 자동 점검은 정해 둔 낱말과 숫자가 들어 있는지만 보는 참고 표시이고, 문장이 맞는지는 보지 않습니다.</p>${items.map(x=>`<div><b>${x[0]}</b>: <span class="num">${x[1]}</span></div>`).join("")}</div>`;
+ if(!items.length)return `<p class="note">이번 라운드에 맞춘 글이 없습니다.</p>`;
+ return `<div class="rubric-box"><span class="label">고른 문장 점검 · 세 요소</span><p class="note" style="margin:4px 0 6px">${r===1?"1월에 고른 핵심 과제 근거를 세 요소로 점검했습니다. ① 메모에서 본 숫자나 사실 ② 누가, 무엇이 ③ 어떻게 흔들리는지.":"이번 라운드에 맞춘 글을 세 가지 요소로 점검했습니다. ① 기준·원칙을 밝혔나 ② 상대의 맥락을 반영했나 ③ 다음 행동과 기한을 적었나."} ○ 있음 · ✕ 없음. 정답을 가리는 점수가 아니라, 고른 문장에 무엇이 담겼는지 보여 주는 표시입니다.</p>${items.map(x=>`<div><b>${x[0]}</b>: <span class="num">${x[1]}</span></div>`).join("")}</div>`;
 };
 const SELF_COMMENTARY={ /* 7단계 #19: 내부 장면 번호와 원래 글자 대신 장면 이름으로 */
  1:"[Round 1 자율 학습 해설] 1라운드의 핵심은 '실무자 습관(직접 처리) 내려놓기'와 '연말 평가의 잣대가 될 기준을 미리 공개하기'입니다. 3월 KPI 합의서에서 드러나지 않는 기여(예방·온보딩)를 기준에 넣고 팀 전체에 공개했는지, KPI 면담에서 만나지 못한 리더가 자기 방식대로 KPI를 적어 온 곳이 어디인지 확인해 보세요.",
@@ -541,7 +564,7 @@ SCENES.v3final=function(s){
    <label class="label">90일 뒤 확인할 지표</label><div class="btns">${P.kpi.map(x=>`<button class="btn ${plan.kpi===x?"main":""}" ${A(()=>{grab();plan.kpi=x;draw();})}>${x}</button>`).join("")}</div>
    <label class="label" for="pwho">함께 확인할 사람 (직책만)</label><input id="pwho" value="${(plan.who||"").replace(/"/g,"")}" placeholder="예: 선배 팀장, HRBP" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%">
    <p class="note" style="margin-top:8px">30일 뒤 동료 코칭 · 90일 뒤 행동 진단 재측정 · 다음 평가 시즌 전 리마인드</p>
-   ${G.selfStudy?"":window.rcCard?rcCard(3):`<div class="codebox">${window.v3ResultCode?window.v3ResultCode(3):""}</div>`}<div class="btns" style="margin-top:10px"><button class="btn" ${A(()=>{grab();dl();})}>채점용 응답 묶음 내려받기</button></div>`;}];
+   ${G.selfStudy?"":window.rcCard?rcCard(3):`<div class="codebox">${window.v3ResultCode?window.v3ResultCode(3):""}</div>`}<div class="btns" style="margin-top:10px"><button class="btn" ${A(()=>{grab();dl();})}>내 응답 묶음 내려받기 (보관용)</button></div>`;}];
  /* 2026-11-26 WOW: 청구의 순간 → 숫자가 말하지 않은 것 → 인생극장 → 운의 장부 → 이론 → 칭호 → 360 → 1년의 흔적 → 액션 플랜 */
  if(window.wxClaimPage){const old=pages.slice(),th=window.theoryYearPage?1:0,stamp=old[th],plan=old[old.length-1];
   pages.length=0;pages.push(()=>wxClaimPage(act,self),()=>wxHiddenPage(),()=>wxCinePage(),()=>wxLuckPage(),...(th?[old[0]]:[]),stamp,()=>wx360Page(r360,act,self),()=>wxTracePage(),plan);}
@@ -567,7 +590,7 @@ SCENES.title=function(s){
   <p class="lp-lead"><b>월요일 아침 8시 40분.</b> 받은편지함에 여덟 통이 와 있고, 곧 전화가 한 통 울립니다. 어제까지 옆자리에서 함께 일하던 동료들이 오늘부터 당신을 팀장이라고 부릅니다.</p>
   <div class="lp-chips"><span>3라운드 · 1년</span><span>라운드마다 약 20분</span><span>2박 3일 과정, 하루 한 라운드</span><span>정답 없음</span></div>
   ${btns}
-  <p class="note">라운드가 끝나면 이 브라우저에 자동 저장됩니다. 입력한 내용은 교육 목적의 채점에만 쓰이며, 인사 평가와 연결되지 않습니다.</p>
+  <p class="note">라운드가 끝나면 이 브라우저에 자동 저장됩니다. 입력한 내용은 교육 목적으로만 쓰이며, 인사 평가와 연결되지 않습니다.</p>
   <div class="lp-theme" role="group" aria-label="화면 테마"><span>화면 테마</span>${(window.THEMES||[]).map(([k,n,c])=>`<button type="button" data-k="${k}" aria-pressed="${document.documentElement.dataset.skin===k}" onclick="setTheme('${k}')"><span class="sw" aria-hidden="true">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>${n}</button>`).join("")}</div>
  </section>
 
