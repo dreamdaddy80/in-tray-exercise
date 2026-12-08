@@ -1,0 +1,89 @@
+/* ===== 구성원 관점 화면 정리 (2026-12-08) =====
+   원칙: 할 일 → 상황 → 상태 → 연출 순서로 눈에 들어오게.
+   점수·저장·결과 코드는 건드리지 않고, 업무 PC 화면(html[data-ui="desk"])의 표시만 바꾼다. */
+:root{
+ --ux-act-line:var(--line);
+ --ux-hint:var(--muted);
+ --ux-jump-bg:#00473C;--ux-jump-ink:#E6FF55;
+}
+
+/* ---------- 1. 할 일은 늘 보이게 ---------- */
+/* 주 버튼이 있는 아래 줄은 스크롤해도 창 아래에 붙어 있다 */
+html[data-ui="desk"] #view .pane>.foot,
+html[data-ui="desk"] #view .ent-main .foot,
+html[data-ui="desk"] #view .bi-main .foot{
+ position:sticky;bottom:0;z-index:4;margin-top:4px;padding:12px 0 12px;
+ background:var(--panel);border-top:1px solid var(--ux-act-line);box-shadow:0 -10px 18px -14px rgba(0,0,0,.25);
+}
+@media (max-width:899px){
+ /* 휴대폰은 페이지 전체가 스크롤된다. 바깥 틀이 스크롤 칸이 되지 않게 hidden 대신 clip */
+ html[data-ui="desk"] #view,html[data-ui="desk"] #dkwin,html[data-ui="desk"] .dkm,html[data-ui="desk"] .dkm-side,html[data-ui="desk"] .ent,html[data-ui="desk"] .ent-main,html[data-ui="desk"] .bi,html[data-ui="desk"] .bi-main{overflow:clip!important}
+ html[data-ui="desk"] .dkm-foot{position:sticky;bottom:0;z-index:4;box-shadow:0 -10px 18px -14px rgba(0,0,0,.25)}
+ html[data-ui="desk"] #view .pane>.foot,
+ html[data-ui="desk"] #view .ent-main .foot,
+ html[data-ui="desk"] #view .bi-main .foot{padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+}
+/* 꺼진 주 버튼: 왜 꺼져 있는지 한 줄로 */
+.ux-hint{font-size:12.5px;color:var(--ux-hint);margin-left:auto;margin-right:2px}
+@media (max-width:560px){.ux-hint{display:none}}
+.foot:has(.btn.main:not([disabled])) .ux-hint,
+.dkm-foot:has(.btn.main:not([disabled])) .ux-hint{display:none}
+html[data-ui="desk"] .btn.main[disabled]{filter:grayscale(.6);opacity:.45}
+
+/* 선택지가 화면 아래에 있을 때 알려 주는 칩: 높이 0인 띠가 스크롤 칸 아래에 붙고, 칩은 그 위로 뜬다 */
+.ux-jumpw{position:sticky;bottom:76px;height:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
+html[data-ui="desk"] .dkm-body .ux-jumpw{bottom:14px}
+.ux-jumpw[hidden]{display:none!important}
+.ux-jump{pointer-events:auto;transform:translateY(-100%);display:inline-flex;align-items:center;gap:6px;
+ padding:8px 14px;border-radius:999px;background:var(--ux-jump-bg);color:var(--ux-jump-ink);font-size:13.5px;font-weight:600;
+ box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
+.ux-jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 화상 회의: 영상보다 안건(선택지)에 자리를 더 준다 */
+@media (min-width:900px){
+ html[data-ui="desk"] .dkm{grid-template-columns:minmax(0,1fr) clamp(380px,40%,520px)}
+}
+@media (min-width:900px) and (max-height:820px){
+ html[data-ui="desk"] .dkm-gal{max-height:48%}
+}
+/* 휴대폰: 회의 영상은 얼굴 한 줄로 줄이고 안건을 먼저 */
+@media (max-width:899px){
+ html[data-ui="desk"] .dkm-gal{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:4px!important;flex:none!important;min-height:0!important}
+ html[data-ui="desk"] .dkm-main,html[data-ui="desk"] .dkm-main>.cam{min-height:150px!important}
+ html[data-ui="desk"] .dkm-gal .cam{aspect-ratio:1/1;min-height:0}
+ html[data-ui="desk"] .dkm-gal .plate{display:none}
+ html[data-ui="desk"] .dkm-ctl{display:none!important}
+}
+
+/* ---------- 2. 장식은 장식답게 ---------- */
+/* 눌러도 아무 일이 없는 메뉴 이름과 메일 도구는 흐리게, 눌리는 모양을 빼고 */
+html[data-ui="desk"] #dkmb span:not(.logo){opacity:.42;cursor:default;pointer-events:none}
+html[data-ui="desk"] .dkmail-tb span{opacity:.4;cursor:default;pointer-events:none}
+html[data-ui="desk"] .dkmail-tb .new{opacity:.55;background:color-mix(in srgb,#2f6fec 55%,transparent)}
+html[data-ui="desk"] .dkmail-tb .srch{opacity:.4}
+
+/* ---------- 3. 받은편지함 첫 화면 안내 ---------- */
+.ux-empty{margin:6px 22px 18px;padding:16px 18px;border-radius:14px;background:var(--sunk);display:grid;gap:10px;max-width:56ch}
+.ux-empty b{font-size:14.5px}
+.ux-empty ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.6}
+.ux-empty .note{font-size:12.5px}
+@media (max-width:899px){.ux-empty{margin:8px 0 14px}}
+
+/* ---------- 4. 상태는 말로 ---------- */
+html[data-ui="desk"] #res>.r[data-s]{cursor:help}
+html[data-ui="desk"] #res>.r[data-s]:hover{color:var(--ink)}
+@media (min-width:900px){
+ html[data-ui="desk"] #res .clock::before{content:"남은 시간 ";font-size:11.5px;opacity:.8;font-family:var(--sans)}
+}
+
+/* ---------- 5. 처음 한 번만 화면 둘러보기 ---------- */
+.ux-tour{position:fixed;inset:0;z-index:200}
+.ux-tour .ux-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,12,10,.7);outline:2px solid var(--accent);transition:all .25s ease;pointer-events:none}
+.ux-tour .ux-card{position:fixed;width:min(360px,calc(100vw - 24px));padding:16px 18px;border-radius:16px;background:var(--panel);color:var(--ink);
+ box-shadow:0 20px 50px rgba(0,0,0,.35);display:grid;gap:10px;pointer-events:auto;font-size:14.5px;line-height:1.65}
+.ux-tour .ux-card .label{font-size:11.5px}
+.ux-tour .ux-card h3{font-size:16.5px;margin:0}
+.ux-tour .ux-card p{margin:0}
+.ux-tour .ux-row{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.ux-tour .ux-row .sp{margin-right:auto;font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.ux-tour .ux-hole{transition:none}}
